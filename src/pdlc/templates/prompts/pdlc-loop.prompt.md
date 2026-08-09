@@ -17,14 +17,18 @@ Run AI code review, SonarQube/BlackDuck scans, and spec drift check in a loop. F
 
 2. For each iteration (1 to max):
 
-   a. **AI Code Review** — run:
+   a. **AI Code Review** — try running:
    ```bash
    ocr review
    ```
+   If `ocr` command not found → SKIP with note: "⏭️ OCR not installed — skipping AI review"
    Captures: bugs, security issues, performance, architecture concerns.
 
-   b. **SonarQube + BlackDuck scan** — use **pdlc-scans MCP** tool `scan_all`.
+   b. **SonarQube + BlackDuck scan** — try **pdlc-scans MCP** tool `scan_all`.
+   If MCP not available or scans not configured → SKIP with note: "⏭️ Scans not configured — skipping"
    Captures: code smells, vulnerabilities, CVEs, license violations.
+
+   If BOTH OCR and scans are unavailable, run only spec drift check (step f) and proceed.
 
    c. **Merge findings** — deduplicate across AI review and scans:
    ```

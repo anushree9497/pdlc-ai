@@ -61,7 +61,7 @@ Before starting, check if design documents exist:
 
 5. Now run the standard specification flow. For each requirement:
    - State the requirement
-   - Reference the source document: "Per BRD-12345 acceptance criterion A3..."
+   - Reference the source document: "Per BRD-<STORY_ID> acceptance criterion A3..."
    - Note any constraints from ARD/EDR
 
 6. Save specification to `specs/`.

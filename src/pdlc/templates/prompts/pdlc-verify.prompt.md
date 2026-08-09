@@ -25,9 +25,9 @@ Run deterministic drift and lint gates to catch mismatches between spec document
 
    | Finding | Type | File | Spec |
    |---------|------|------|------|
-   | Hash mismatch | STALE | Controllers/UserController.cs | BRD-12345 |
+   | Hash mismatch | STALE | Controllers/UserController.cs | BRD-<ID> |
    | No spec found | ORPHAN | Services/PaymentService.cs | — |
-   | No code anchor | UNBOUND | specs/stories/12345/EDR-12345.md | EDR-12345 |
+   | No code anchor | UNBOUND | specs/stories/<ID>/EDR-<ID>.md | EDR-<ID> |
 
 4. For STALE findings: offer to update the spec or the code.
 5. For ORPHAN findings: offer to create a spec document or remove the anchor.

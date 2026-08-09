@@ -23,8 +23,7 @@ Create sub-tasks in Azure DevOps and set up each service repo with PDLC.
 
    | Task ID | Service | Title | Status |
    |---------|---------|-------|--------|
-   | 12346 | auth-service | Implement password reset API | New |
-   | 12347 | notification-service | Add password reset email template | New |
+   | (actual task IDs from Azure DevOps) | (actual services) | (actual titles) | New |
 
 6. **Set up each service repo** — run these shell commands:
 
@@ -40,11 +39,8 @@ Create sub-tasks in Azure DevOps and set up each service repo with PDLC.
    ```
    Service repos are ready. Open each in Visual Studio:
    
-   1. auth-service      → ~/pdlc-repos/auth-service
-      In Copilot Chat:  /pdlc-ship Story #12345 --automate yes
-   
-   2. notification-svc  → ~/pdlc-repos/notification-service
-      In Copilot Chat:  /pdlc-ship Story #12345 --automate yes
+   (list actual affected services with their local paths)
+      In Copilot Chat:  /pdlc-ship Story #<PARENT_STORY_ID> --automate yes
    ```
 
    For manual mode (without --automate):

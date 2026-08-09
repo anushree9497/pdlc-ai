@@ -13,6 +13,13 @@ Run Open Code Review to get line-level findings, then fix them before PR.
    ```bash
    ocr review
    ```
+   If `ocr` command not found → STOP with:
+   ```
+   ❌ Open Code Review (OCR) not installed.
+   Install it: npm install -g @anthropics/open-code-review
+   Or skip AI review and proceed to /pdlc-loop or /pdlc-pr.
+   ```
+
    This reviews the git diff against the base branch using deterministic rules + LLM analysis.
 
    For brownfield full-file review (first time setup):

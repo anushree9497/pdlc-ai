@@ -26,14 +26,15 @@ Run all quality gates, then create a pull request. BLOCKS if any gate fails.
    If findings → WARN (non-blocking): "⚠️ Spec quality issues found. Consider fixing."
 
    d. **AI code review gate**:
-   ```bash
-   ocr review
-   ```
+   Try running `ocr review`.
+   If `ocr` command not found → SKIP with "⏭️ AI review skipped (OCR not installed)"
    If Critical findings → STOP. "❌ AI review found critical issues. Run `/pdlc-review` or `/pdlc-loop`."
    If only Minor/Info → WARN (non-blocking).
 
-   e. **Scan gate** (if pdlc-scans MCP available):
-   Use `scan_all` tool. If Critical or High findings → STOP. "❌ Critical scan findings. Run `/pdlc-fix`."
+   e. **Scan gate**:
+   Try pdlc-scans MCP `scan_all`.
+   If MCP not available or scans not configured → SKIP with "⏭️ Scans skipped (not configured)"
+   If Critical or High findings → STOP. "❌ Critical scan findings. Run `/pdlc-fix`."
 
    f. **Test coverage gate**: Check that BRD acceptance criteria have matching tests:
    - Read `specs/stories/<story_id>/BRD-*.md` — list all acceptance criteria (A1, A2, ...) (get story ID from `.pdlc/pipeline-state.yaml`)

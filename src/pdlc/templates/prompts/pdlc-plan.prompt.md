@@ -52,7 +52,7 @@ Before starting, verify:
    | Data model | Matches ARD data strategy | Matches EDR schema | Follows EF Core pattern |
 
    If a planned change **contradicts** a guardrail:
-   - **STOP** and flag it: "⚠️ GUARDRAIL VIOLATION: Plan proposes REST call but ARD-12345 requires event-driven communication."
+   - **STOP** and flag it: "⚠️ GUARDRAIL VIOLATION: Plan proposes <X> but ARD-<STORY_ID> requires <Y>."
    - Ask user to resolve before continuing.
 
 5. **Technical plan sections**:
