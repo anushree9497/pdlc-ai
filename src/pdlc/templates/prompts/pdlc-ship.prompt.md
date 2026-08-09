@@ -5,18 +5,23 @@ description: "PDLC pipeline. Doc generation stops for review. After /pdlc-approv
 
 # PDLC Pipeline (Docs Reviewed, Coding Automated)
 
+**CRITICAL**: All `<USER_STORY_ID>`, `<SERVICE_NAME>`, and `<TASK_ID>` placeholders below must be replaced with ACTUAL values from the user's input. NEVER use example/placeholder values as real data.
+
 Two-phase pipeline:
 1. **Phase 1 (AI-assisted, human-reviewed)**: Generate BRD/ARD/EDR → STOP for review → user approves
 2. **Phase 2-4 (fully automated)**: Specify → Plan → Implement → Test → Quality → PR
 
 ## Usage
 
-```
-/pdlc-ship Story #12345                          ← generate docs, stop for review
-/pdlc-ship Story #12345 --approved               ← docs already approved, run Phase 2-4
-/pdlc-ship "As a user I want to reset my pwd"    ← natural language story
-/pdlc-ship Story #12345 --hotfix                 ← skip docs entirely for small changes
-```
+The user provides a story description or ID after this command. Use EXACTLY what the user typed — do NOT substitute example values.
+
+Examples of how users invoke this command:
+- `/pdlc-ship Story #4521` — with a work item ID
+- `/pdlc-ship "As a user I want to export reports as PDF"` — natural language
+- `/pdlc-ship Story #4521 --approved` — docs already approved
+- `/pdlc-ship Story #4521 --hotfix` — skip docs for small changes
+
+**IMPORTANT**: Use the user's actual story description/ID throughout. Generate a unique story ID from the description if no ID is given.
 
 ## Auto-Detection (no flags needed for mode)
 
@@ -37,10 +42,10 @@ Before running Phase 2.3+ (specify, plan, implement):
 3. If NOT approved AND no `--approved` flag → STOP:
    ```
    ❌ Documents not yet approved.
-   Review docs in specs/stories/<story_id>/, then run:
+   Review docs in specs/stories/<USER_STORY_ID>/, then run:
      /pdlc-approve
    After approval, re-run:
-     /pdlc-ship Story #<ID> --approved
+     /pdlc-ship Story #<USER_STORY_ID> --approved
    ```
 4. If `--approved` flag is passed, set `docs_approved: true` in pipeline state.
 
@@ -52,10 +57,10 @@ Before starting, check for leftover state from a previous run:
 2. If `story_id` in the file does NOT match the story the user provided → stale state.
 3. Clean up:
    ```
-   ⚠️ Found state from a previous story (#12300). Cleaning up...
-   - Previous story docs preserved in specs/stories/12300/
+   ⚠️ Found state from a previous story (#<OLD_ID>). Cleaning up...
+   - Previous story docs preserved in specs/stories/<OLD_ID>/
    - Cleared .pdlc/pipeline-state.yaml
-   - Ready for new story #12345
+   - Ready for new story #<USER_STORY_ID>
    ```
 4. Do NOT delete previous story folders — they stay in `specs/stories/` for history.
 5. If story matches → resuming. Check which phase was last completed and resume from next phase.
@@ -89,14 +94,14 @@ This is how resume works — if the chat crashes, the state is on disk.
 Write this YAML structure after each step:
 
 ```yaml
-story_id: "12345"
-task_id: "12346"
-service_name: "auth-service"
+story_id: "<USER_STORY_ID>"
+task_id: "<TASK_ID>"
+service_name: "<SERVICE_NAME>"
 mode: "automated"
-orchestration_repo: "/path/to/orchestration"
-stage: "phase_2.3"
-last_completed: "2.2 - EDR generated"
-last_completed_at: "2026-08-08T00:30:00"
+orchestration_repo: "<PATH>"
+stage: "<CURRENT_STAGE>"
+last_completed: "<LAST_STEP>"
+last_completed_at: "<TIMESTAMP>"
 brd_approved: false
 ard_approved: false
 edr_approved: false
@@ -158,9 +163,9 @@ Detected when: service registry has 2+ services AND no pipeline-state.yaml.
 
 **⏸️ REVIEW STOP #1:**
 ```
-📄 BRD + ARD generated for Story #12345
-   specs/stories/12345/BRD-12345.md
-   specs/stories/12345/ARD-12345.md
+📄 BRD + ARD generated for Story #<USER_STORY_ID>
+   specs/stories/<USER_STORY_ID>/BRD-<USER_STORY_ID>.md
+   specs/stories/<USER_STORY_ID>/ARD-<USER_STORY_ID>.md
 
 ⚠️ REVIEW REQUIRED — these docs drive all downstream code.
    1. Review and edit the docs above
@@ -189,7 +194,7 @@ Detected when: service registry has 2+ services AND no pipeline-state.yaml.
   ✅ 1.4: Service repos set up
 
   Open each service in Visual Studio and run:
-    /pdlc-ship Story #12345
+    /pdlc-ship Story #<USER_STORY_ID>
   
   Services to complete:
     1. auth-service (PRIMARY)     — ~/repos/auth-service
@@ -228,13 +233,13 @@ The service chat has NO memory of the orchestration chat. It knows what to do pu
 
 **⏸️ REVIEW STOP #2:**
 ```
-📄 EDR generated for Story #12345 (auth-service)
-   specs/stories/12345/EDR-12345-auth-service.md
+📄 EDR generated for Story #<USER_STORY_ID> (<SERVICE_NAME>)
+   specs/stories/<USER_STORY_ID>/EDR-<USER_STORY_ID>-<SERVICE_NAME>.md
 
 ⚠️ REVIEW REQUIRED — this EDR drives code generation.
    1. Review the EDR above
    2. Run: /pdlc-approve --doc EDR
-   3. Then re-run: /pdlc-ship Story #12345 --approved
+   3. Then re-run: /pdlc-ship Story #<USER_STORY_ID> --approved
 ```
 - **STOP HERE** — do not proceed to coding until EDR is approved.
 - If `--approved` flag was passed, check if `docs_approved: true`. If not, still STOP.
@@ -275,30 +280,34 @@ The service chat has NO memory of the orchestration chat. It knows what to do pu
 - Print: `✅ 3.1: 12 tests generated (100% BRD coverage)`
 
 **Step 3.2: Quality loop** (max 3 iterations)
-- For each iteration:
-  1. AI code review: `ocr review`
-  2. SonarQube + BlackDuck: pdlc-scans MCP `scan_all`
+- For each iteration, run ONLY the tools that are available:
+  1. AI code review: try `ocr review` — if `ocr` command not found, SKIP with note "⏭️ OCR not installed"
+  2. SonarQube + BlackDuck: try pdlc-scans MCP `scan_all` — if MCP not available or scans not configured, SKIP with note "⏭️ Scans not configured"
   3. Spec drift: Search for `@spec:` anchors in code, verify referenced docs in `specs/stories/` exist
-  4. Fix Critical + Major findings automatically
+  4. Fix Critical + Major findings from whatever tools DID run
   5. Re-run tests — revert if broken
-  6. Repeat until clean
+  6. If NO tools were available (OCR missing + scans not configured), just run spec drift check and proceed
+  7. Repeat until clean or max iterations reached
 - **Update state**: write `stage: phase_4.1`, `last_completed: "3.2 - Quality loop done"`
 - Git commit after each iteration: `pdlc: Phase 3.2 — quality loop iteration N`
-- Print: `✅ 3.2: Quality loop done (2 iterations, 5 fixed, 0 remaining)`
-- **On failure**: write `stage: phase_3.2_failed`, `failure_reason: "<reason>"`
+- Print: `✅ 3.2: Quality loop done (N iterations, X fixed, Y remaining)`
+- **On failure** (only for blocking issues like license violations): write `stage: phase_3.2_failed`, `failure_reason: "<reason>"`
+- **Do NOT fail** just because a tool is unavailable — skip it and continue
 
 ### Phase 4 — Ship
 
-**Step 4.1: Final gates** (all 7)
-- Tests passing → must pass
-- Spec drift → must pass
+**Step 4.1: Final gates** (run what's available)
+- Tests passing → must pass (REQUIRED)
+- Spec drift → must pass (REQUIRED)
 - Spec lint → warn only
-- AI code review → no critical
-- Scans → no critical/high
-- BRD test coverage → must pass
+- AI code review (`ocr`) → no critical (SKIP if not installed)
+- Scans (SonarQube/BlackDuck) → no critical/high (SKIP if not configured)
+- BRD test coverage → must pass (REQUIRED)
 - Docs updated → warn only
+- Mark skipped gates as "⏭️ skipped (tool not available)" in the output
+- A gate that was skipped does NOT count as failed
 - **Update state**: write `stage: phase_4.2`, `last_completed: "4.1 - All gates passed"`
-- **On failure**: write `stage: phase_4.1_failed`, `failure_reason: "<which gate failed>"`
+- **On failure** (only REQUIRED gates): write `stage: phase_4.1_failed`, `failure_reason: "<which gate failed>"`
 
 **Step 4.2: Create PR**
 - Push branch: `git push -u origin feature/story-<ID>`
@@ -313,36 +322,25 @@ The service chat has NO memory of the orchestration chat. It knows what to do pu
 
 ### Final Summary
 
+Print a summary using the ACTUAL values from this run (story ID, service name, file counts, etc.):
+
 ```
-AI-PDLC Pipeline Complete (auth-service)
+AI-PDLC Pipeline Complete (<service_name>)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Story: #12345 — User password reset
-Service: auth-service
+Story: #<actual_id> — <actual_title>
 Mode: Automated (docs reviewed)
 
 Docs (approved):
-  ✅ BRD: specs/stories/12345/BRD-12345.md
-  ✅ ARD: specs/stories/12345/ARD-12345.md
-  ✅ EDR: specs/stories/12345/EDR-12345-auth-service.md
-  ✅ Masters: BRD-master.md, ARD-master.md, EDR-master.md updated
+  ✅ BRD, ARD, EDR in specs/stories/<actual_id>/
 
 Phase 2 — Develop
-  ✅ Patterns: 6 extracted from auth-service code
-  ✅ Specs: 5 requirements from BRD
-  ✅ Plan: 8 new files, 3 modified, 0 guardrail violations
-  ✅ Code: 5 files, spec anchors added
+  ✅ Patterns, Specs, Plan, Code — counts from actual run
 
 Phase 3 — Quality
-  ✅ Tests: 12 (100% BRD coverage)
-  ✅ AI Review: 0 critical
-  ✅ Scans: 0 critical/high
-  ✅ Drift: None
+  ✅ Tests, AI Review, Scans, Drift — results from actual run
 
 Phase 4 — Ship
-  ✅ PR #567 created
-  ✅ Task #12346 linked
-
-Git: feature/story-12345 (8 commits)
+  ✅ PR created (if applicable)
 ```
 
 ---
@@ -365,7 +363,7 @@ Two review stops still apply:
 ## HOTFIX MODE
 
 ```
-/pdlc-ship Story #12345 --hotfix
+/pdlc-ship Story #<USER_STORY_ID> --hotfix
 ```
 
 Skips BRD/ARD/EDR entirely. No review stops. Minimal pipeline:
@@ -387,7 +385,7 @@ If the pipeline stops mid-way (error, license violation, etc.):
 1. Fix the issue manually
 2. Run the same command again:
    ```
-   /pdlc-ship Story #12345 --approved
+   /pdlc-ship Story #<USER_STORY_ID> --approved
    ```
 3. It reads `.pdlc/pipeline-state.yaml`, sees `stage: phase_3.2_failed`
 4. Resumes from Phase 3.2 (doesn't re-run Phase 2)
@@ -395,7 +393,7 @@ If the pipeline stops mid-way (error, license violation, etc.):
 If stopped at a review point (`phase_1.2_review` or `phase_2.2_review`):
 1. Review and edit the docs
 2. Run `/pdlc-approve`
-3. Re-run `/pdlc-ship Story #12345 --approved`
+3. Re-run `/pdlc-ship Story #<USER_STORY_ID> --approved`
 
 ---
 
@@ -410,16 +408,16 @@ If stopped at a review point (`phase_1.2_review` or `phase_2.2_review`):
 
 When stopped, update `.pdlc/pipeline-state.yaml` with the failure point:
 ```yaml
-stage: phase_3.2_failed
-failure_reason: "BlackDuck: license violation in log4net 2.0.8 (GPL)"
+stage: phase_X.Y_failed
+failure_reason: "<actual reason>"
 ```
 
-Show:
+Show (with ACTUAL values from this run):
 ```
-❌ Pipeline stopped at Phase 3.2 (Quality Loop)
-   Reason: License violation in log4net 2.0.8 (GPL)
-   Action: Fix manually, then re-run /pdlc-ship Story #12345 --approved
-   Branch: feature/story-12345 (rollback: git reset --hard HEAD~1)
+❌ Pipeline stopped at Phase X.Y (<phase name>)
+   Reason: <actual failure reason>
+   Action: Fix manually, then re-run /pdlc-ship Story #<USER_STORY_ID> --approved
+   Branch: feature/story-<USER_STORY_ID> (rollback: git reset --hard HEAD~1)
 ```
 
 ## Rules
