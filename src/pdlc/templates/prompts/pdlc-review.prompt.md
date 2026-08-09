@@ -9,14 +9,14 @@ Run Open Code Review to get line-level findings, then fix them before PR.
 
 ## Instructions
 
-1. **Run AI code review** on the current diff:
+1. **Run AI code review** on the current diff — execute this in the terminal:
    ```bash
    ocr review
    ```
-   If `ocr` command not found → STOP with:
+   Process the output normally. Only if the terminal returns "not recognized" or "command not found", stop and tell the user:
    ```
    ❌ Open Code Review (OCR) not installed.
-   Install it: npm install -g @anthropics/open-code-review
+   Install it: npm install -g @alibaba-group/open-code-review
    Or skip AI review and proceed to /pdlc-loop or /pdlc-pr.
    ```
 
@@ -60,7 +60,7 @@ Run Open Code Review to get line-level findings, then fix them before PR.
 5. **Apply fixes** — for each accepted finding:
    - Edit the code directly
    - Follow existing patterns from `.pdlc/patterns.yaml`
-   - Read `specs/stories/<story_id>/EDR-*.md` to ensure fixes don't violate design (get story ID from `.pdlc/pipeline-state.yaml`)
+   - Read `specs/stories/<story_id>/EDR-*.md` to ensure fixes don't violate design (get story ID from `specs/stories/<story_id>/pipeline-state.yaml`)
    - Do NOT change business logic — only fix the flagged issue
 
 6. **Re-review** after fixing:

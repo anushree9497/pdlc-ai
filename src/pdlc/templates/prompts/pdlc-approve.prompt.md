@@ -17,7 +17,7 @@ Mark story-level BRD/ARD/EDR as reviewed and approved. This unlocks the automate
 
 ## Instructions
 
-1. **Detect story ID** — read from `.pdlc/pipeline-state.yaml` or ask the user.
+1. **Detect story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml` or ask the user.
 
 2. **Find story docs** — look in `specs/stories/<story_id>/`:
    - `BRD-<story_id>.md`
@@ -48,7 +48,7 @@ Mark story-level BRD/ARD/EDR as reviewed and approved. This unlocks the automate
    If `--doc` flag was passed (e.g., `--doc BRD`), approve only that doc.
    If no flag, approve all available docs.
 
-5. **On approval** — update `.pdlc/pipeline-state.yaml`:
+5. **On approval** — update `specs/stories/<story_id>/pipeline-state.yaml`:
 
    For BRD + ARD approval (orchestration/standalone):
    ```yaml
@@ -109,30 +109,43 @@ Mark story-level BRD/ARD/EDR as reviewed and approved. This unlocks the automate
 
 8. **Git commit**:
    ```bash
-   git add specs/ .pdlc/pipeline-state.yaml
+   git add specs/ specs/stories/<story_id>/pipeline-state.yaml
    git commit -m "pdlc: docs approved for story #<ID>"
    ```
 
 9. **Print next step** (use actual story ID and service name):
 
-    If BRD + ARD approved (orchestration):
+    If BRD + ARD approved (orchestration — multiple services):
     ```
     ✅ BRD + ARD approved for Story #<STORY_ID>
        Master docs updated: specs/BRD-master.md, specs/ARD-master.md
        Wiki synced.
 
-       Next: Run pdlc open-service to set up service repos.
-       EDR will be generated and approved per service.
+       Next steps:
+         Manual:    /pdlc-tasks              → create sub-tasks, then open each service
+         Automated: /pdlc-ship Story #<STORY_ID> --orchestrate
+    ```
+
+    If BRD + ARD + EDR approved (standalone — single repo):
+    ```
+    ✅ All docs approved for Story #<STORY_ID>
+       Master docs updated.
+       Wiki synced.
+
+       Next steps:
+         Manual:    /pdlc-specify            → define requirements from approved docs
+         Automated: /pdlc-ship Story #<STORY_ID> --continue
     ```
 
     If EDR approved (service repo):
     ```
-    ✅ All docs approved for Story #<STORY_ID> (<service_name>)
+    ✅ EDR approved for Story #<STORY_ID> (<service_name>)
        Master docs updated: specs/EDR-master.md
        Wiki synced.
 
-       Next: Run /pdlc-ship Story #<STORY_ID> --approved
-       The automated pipeline will now execute Phase 2.3 → PR.
+       Next steps:
+         Manual:    /pdlc-specify            → define requirements from approved docs
+         Automated: /pdlc-ship --continue    → runs specify → plan → implement → test → PR
     ```
 
 ## Rules

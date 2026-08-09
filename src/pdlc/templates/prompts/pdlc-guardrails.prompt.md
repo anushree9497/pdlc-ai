@@ -46,6 +46,7 @@ Define project-level rules that all generated code must follow.
      framework: "xUnit"
      mocking: "Moq"
      naming: "Should_X_When_Y"
+     min_coverage: 80
    security:
      auth: "JWT Bearer"
      validation: "FluentValidation"
@@ -64,6 +65,13 @@ Define project-level rules that all generated code must follow.
    ```
    Guardrails saved to .pdlc/guardrails.yaml
    These will be enforced by /pdlc-plan and /pdlc-implement
+
+   First-time brownfield setup? Also run:
+     /pdlc-docs       → generate code documentation (API reference, data models, etc.)
+     /pdlc-onboard    → generate new developer onboarding guide
+   
+   Ready to start a story:
+     /pdlc-design "user story description"  → analyze + generate BRD + ARD + EDR
    ```
 
 ## Rules
