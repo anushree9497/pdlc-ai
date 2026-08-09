@@ -48,7 +48,7 @@ You'll see all `pdlc-*` commands. Start with:
 
 ```
 /pdlc-guardrails                        # extract coding rules (brownfield)
-/pdlc-ship "Add password reset"         # run the full pipeline
+/pdlc-ship "Your user story here"       # run the full pipeline
 ```
 
 ## Project Modes

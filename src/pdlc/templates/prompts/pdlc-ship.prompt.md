@@ -29,7 +29,8 @@ The command reads files on disk to decide which mode to run:
 
 | What it finds | Mode | Runs |
 |--------------|------|------|
-| `.pdlc/service-registry.yaml` with 2+ services, no `pipeline-state.yaml` | **Orchestration** | Phase 1 only |
+| `.pdlc/service-registry.yaml` with 2+ services, no `pipeline-state.yaml`, AND analysis shows child services affected | **Orchestration** | Phase 1 only |
+| `.pdlc/service-registry.yaml` with 2+ services, but analysis shows changes ONLY in this repo (no child services affected) | **Standalone** | Phase 1-4 (self-only) |
 | `.pdlc/pipeline-state.yaml` exists + `specs/stories/<id>/BRD-*.md` exists | **Service** | Phase 2-4 |
 | No registry or single-service registry, no pipeline state | **Standalone** | Phase 1-4 |
 | `--hotfix` flag | **Hotfix** | Implement + test + scan + PR (skip docs) |
@@ -139,7 +140,9 @@ When **resuming**, read `stage` and skip to that phase. Example:
 
 ## ORCHESTRATION MODE
 
-Detected when: service registry has 2+ services AND no pipeline-state.yaml.
+Detected when: service registry has 2+ services AND no pipeline-state.yaml AND analysis (Step 1.1) finds that child services are affected.
+
+**IMPORTANT**: If Step 1.1 analysis determines that ALL changes are in the orchestration repo itself (no child services affected), switch to **STANDALONE MODE** instead. Print: "ℹ️ Changes are only in this repo — running standalone mode (no service handoff needed)."
 
 ### Phase 1 — Analyze & Design (stops for review)
 
@@ -197,8 +200,7 @@ Detected when: service registry has 2+ services AND no pipeline-state.yaml.
     /pdlc-ship Story #<USER_STORY_ID>
   
   Services to complete:
-    1. auth-service (PRIMARY)     — ~/repos/auth-service
-    2. notification-service (SEC) — ~/repos/notification-service
+    (list actual affected services from Step 1.1 analysis)
   ```
 
 ---

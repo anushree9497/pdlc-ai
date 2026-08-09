@@ -24,8 +24,7 @@ Analyze a user story to identify which microservices need changes and start a st
 
    | Service | Impact | Changes Needed |
    |---------|--------|---------------|
-   | auth-service | PRIMARY | New password reset endpoints, token service |
-   | notification-service | SECONDARY | New email template for password reset |
+   | (actual services from registry) | PRIMARY/SECONDARY/MINOR | (actual changes needed) |
 
 5. **Start a feature flow** for this story:
    - Create `specs/stories/<story_id>/` folder
@@ -35,7 +34,7 @@ Analyze a user story to identify which microservices need changes and start a st
 
 7. If yes, use the **Azure DevOps MCP** tool `wit_work_item_write` with action `add_child` to create sub-tasks under the parent story for each affected service.
 
-8. Recommend next: "Run `/pdlc-wiki` to generate BRD/ARD/EDR, then open **auth-service** and run `/pdlc-specify`."
+8. Recommend next: "Run `/pdlc-wiki` to generate BRD/ARD/EDR, then open the primary service and run `/pdlc-specify`."
 
 ## Context Files
 - `.pdlc/service-registry.yaml`

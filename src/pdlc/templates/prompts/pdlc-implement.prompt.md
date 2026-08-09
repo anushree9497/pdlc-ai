@@ -58,7 +58,7 @@ Before starting, verify:
 
 6. **Add spec anchors** — in each generated file, add a traceability comment:
    ```csharp
-   // @spec:EDR-12345
+   // @spec:EDR-<STORY_ID>
    ```
    This allows drift detection later by searching for `@spec:` anchors in code and verifying referenced docs in `specs/stories/` exist.
 
@@ -85,7 +85,7 @@ Before starting, verify:
    Files created: 5
    Files modified: 2
    Tests: 8 (all passing)
-   Spec anchors: 5 (@spec:EDR-12345)
+   Spec anchors: N (@spec:EDR-<STORY_ID>)
    Guardrail violations: 0
    Docs updated: API-REFERENCE.md, DATA-MODELS.md
    ```

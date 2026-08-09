@@ -57,9 +57,9 @@ Generate structured design documents. Saved per-story in `specs/stories/<story_i
 
 9. Confirm:
    ```
-   📄 Docs generated for Story #12345:
-      specs/stories/12345/BRD-12345.md
-      specs/stories/12345/ARD-12345.md
+   📄 Docs generated for Story #<STORY_ID>:
+      specs/stories/<STORY_ID>/BRD-<STORY_ID>.md
+      specs/stories/<STORY_ID>/ARD-<STORY_ID>.md
    
    ⚠️ These are DRAFTS — review before approving.
    Next: Review the docs, then run /pdlc-approve

@@ -47,29 +47,24 @@ Before starting, check what test sources are available:
 3. **Generate a test plan** first — show it before writing code:
 
    ```
-   Test Plan for Story #12345
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━
+   Test Plan for Story #<STORY_ID>
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    
    From BRD Acceptance Criteria:
    ┌──────┬──────────────────────────────────┬──────────────┐
    │ A#   │ Criterion                         │ Test Type    │
    ├──────┼──────────────────────────────────┼──────────────┤
-   │ A1   │ User can request password reset   │ Integration  │
-   │ A2   │ Email sent within 30 seconds      │ Integration  │
-   │ A3   │ Link expires after 24 hours       │ Unit         │
+   │      │ (list actual criteria from BRD)   │              │
    └──────┴──────────────────────────────────┴──────────────┘
    
    From EDR Edge Cases:
    ┌──────────────────────────────────┬──────────────┐
    │ Case                             │ Test Type    │
    ├──────────────────────────────────┼──────────────┤
-   │ Invalid email returns 404        │ Unit         │
-   │ Expired token returns 410        │ Unit         │
-   │ Concurrent reset requests        │ Integration  │
-   │ SQL injection in email field     │ Unit         │
+   │ (list actual edge cases from EDR)│              │
    └──────────────────────────────────┴──────────────┘
    
-   Total: 7 tests (3 integration, 4 unit)
+   Total: N tests (X integration, Y unit)
    ```
 
 4. Ask: **"Generate these tests?"**
@@ -92,13 +87,13 @@ Before starting, check what test sources are available:
 
    Each test method:
    - Named per convention (e.g., `Should_ReturnOk_When_ValidEmailProvided`)
-   - Has a comment linking to the source: `// Validates BRD-12345 A1`
+   - Has a comment linking to the source: `// Validates BRD-<STORY_ID> A1`
    - Follows Arrange-Act-Assert pattern
    - Uses the mocking library from patterns
 
 6. **Add spec anchors** for traceability:
    ```csharp
-   // @spec:BRD-12345#A1
+   // @spec:BRD-<STORY_ID>#A1
    [Fact]
    public async Task Should_SendResetEmail_When_ValidEmailProvided()
    {
@@ -122,7 +117,7 @@ Before starting, check what test sources are available:
    BRD criteria covered: 3/3 (100%)
    EDR edge cases covered: 4/4 (100%)
    
-   Spec anchors: 7 (@spec:BRD-12345)
+   Spec anchors: N (@spec:BRD-<STORY_ID>)
    ```
 
 9. Next: "Run `/pdlc-loop` for scan-fix cycle, then `/pdlc-pr` to create PR."

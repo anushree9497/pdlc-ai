@@ -42,7 +42,7 @@ Open project in Visual Studio → Copilot Chat (Agent mode) → type `/`
 
 ```
 Step 1:  /pdlc-guardrails                          ← define coding rules (brownfield)
-Step 2:  /pdlc-wiki "User password reset feature"   ← generates BRD + ARD + EDR drafts
+Step 2:  /pdlc-wiki "Your user story description"    ← generates BRD + ARD + EDR drafts
          Review specs/stories/<id>/BRD-*.md, ARD-*.md, EDR-*.md
 Step 3:  /pdlc-approve                              ← approve docs after review
 Step 4:  /pdlc-specify                              ← define requirements from BRD
@@ -63,13 +63,13 @@ Step 10: /pdlc-pr                                   ← create PR (checks all ga
 Pipeline runs:
 1. Analyze → Generate BRD + ARD + EDR
 2. **⏸️ STOPS** → review docs → run `/pdlc-approve`
-3. Re-run: `/pdlc-ship "password reset" --approved`
+3. Re-run: `/pdlc-ship "your story" --approved`
 4. Specify → Plan → Implement → Test → Quality Loop → PR (fully automated)
 
 ## Hotfix (skip docs)
 
 ```
-/pdlc-ship Story #12345 --hotfix
+/pdlc-ship Story #<WORK_ITEM_ID> --hotfix
 ```
 
 Minimal: implement → test → scan → PR. No BRD/ARD/EDR.
@@ -115,9 +115,9 @@ Or let `pdlc open-service` do it automatically (see Step 4 below).
 ### In Orchestration Repo (Visual Studio → Copilot Chat)
 
 ```
-Step 1: /pdlc-analyze Story #12345          ← identify affected services
+Step 1: /pdlc-analyze Story #<WORK_ITEM_ID>  ← identify affected services
 Step 2: /pdlc-wiki                           ← generate BRD + ARD (NOT EDR yet)
-        Review specs/stories/12345/BRD-12345.md, ARD-12345.md
+        Review specs/stories/<id>/BRD-<id>.md, ARD-<id>.md
 Step 3: /pdlc-approve                        ← approve BRD + ARD
 Step 4: /pdlc-tasks                          ← create Azure DevOps tasks + open services
 ```
@@ -133,7 +133,7 @@ Step 4 runs `pdlc open-service` for each affected service, which:
 ```
 Step 5:  /pdlc-guardrails                    ← extract patterns from THIS service's code
 Step 6:  /pdlc-wiki                           ← generate EDR (sees actual code now)
-         Review specs/stories/12345/EDR-12345-auth-service.md
+         Review specs/stories/<id>/EDR-<id>-<service-name>.md
 Step 7:  /pdlc-approve --doc EDR              ← approve EDR
 Step 8:  /pdlc-specify                        ← requirements from BRD
 Step 9:  /pdlc-plan                           ← plan with ARD/EDR guardrails
@@ -151,7 +151,7 @@ Repeat Steps 5-14 for each affected service.
 ### In Orchestration Repo
 
 ```
-/pdlc-ship Story #12345
+/pdlc-ship Story #<WORK_ITEM_ID>
 ```
 
 Runs Phase 1 → generates BRD + ARD → **STOPS for review**.
@@ -165,14 +165,14 @@ Then it creates tasks and sets up service repos.
 ### In Each Service Repo
 
 ```
-/pdlc-ship Story #12345
+/pdlc-ship Story #<WORK_ITEM_ID>
 ```
 
 Generates EDR → **STOPS for review**.
 
 ```
 /pdlc-approve --doc EDR
-/pdlc-ship Story #12345 --approved
+/pdlc-ship Story #<WORK_ITEM_ID> --approved
 ```
 
 Runs Phase 2-4 automatically → specify → plan → implement → test → quality → PR.
@@ -223,11 +223,11 @@ my-service/
 ├── .env.example                    ← template for .env
 ├── specs/
 │   ├── stories/
-│   │   ├── 12345/                  ← per-story docs
-│   │   │   ├── BRD-12345.md
-│   │   │   ├── ARD-12345.md
-│   │   │   └── EDR-12345-auth-service.md
-│   │   └── 12400/
+│   │   ├── <story-id>/             ← per-story docs
+│   │   │   ├── BRD-<story-id>.md
+│   │   │   ├── ARD-<story-id>.md
+│   │   │   └── EDR-<id>-<service>.md
+│   │   └── <another-story>/
 │   │       └── ...
 │   ├── BRD-master.md               ← living master (appended on approval)
 │   ├── ARD-master.md
