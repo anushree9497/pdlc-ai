@@ -11,7 +11,7 @@ Define requirements with full context from BRD, ARD, and EDR documents.
 
 Before starting, check if design documents exist:
 
-1. **Get story ID** — read from `.pdlc/pipeline-state.yaml`, or ask the user.
+1. **Get story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml`, or ask the user.
 
 2. Look for `specs/stories/<story_id>/BRD-*.md`.
 
@@ -23,13 +23,13 @@ Before starting, check if design documents exist:
    No BRD found in specs/stories/<story_id>/. Two options:
    
    A) Generate them first (recommended)
-      → Run /pdlc-wiki to generate BRD/ARD/EDR from the user story.
+      → Run /pdlc-design to generate BRD/ARD/EDR from the user story.
       → Then come back to /pdlc-specify.
    
    B) Skip documents (brownfield quick-start)
       → I'll define requirements from the user story directly.
       → No document traceability. Tests won't map to BRD criteria.
-      → You can generate docs later with /pdlc-wiki.
+      → You can generate docs later with /pdlc-design.
    ```
 
 5. If user picks **B**, proceed to Instructions but skip all steps that reference BRD/ARD. Use the user story as the sole input. Add a warning at the end: "⚠️ Running without BRD/ARD/EDR. Guardrails are limited to coding patterns only."
@@ -40,7 +40,7 @@ Before starting, check if design documents exist:
    - Read the story docs from `specs/stories/<story_id>/` directly.
    - Extract acceptance criteria from BRD, constraints from ARD, design from EDR.
 
-   If no task ID, check the current feature status from `.pdlc/pipeline-state.yaml`.
+   If no task ID, check the current feature status from `specs/stories/<story_id>/pipeline-state.yaml`.
 
 2. **Read additional context**:
    - `specs/stories/<story_id>/` — BRD, ARD, EDR for this story
@@ -49,7 +49,7 @@ Before starting, check if design documents exist:
 
 3. **Check for EDR**: If `specs/stories/<story_id>/EDR-*.md` doesn't exist yet, tell the user:
    ```
-   No EDR found. Run /pdlc-wiki to generate EDR from this service's code.
+   No EDR found. Run /pdlc-design --doc EDR to generate EDR from this service's code.
    Or: the pipeline (/pdlc-ship) generates EDR in Phase 2.2.
    Proceeding with BRD + ARD constraints only.
    ```

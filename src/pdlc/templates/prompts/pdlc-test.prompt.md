@@ -11,7 +11,7 @@ Generate structured test cases traced back to BRD acceptance criteria and EDR te
 
 Before starting, check what test sources are available:
 
-1. **Get story ID** — read from `.pdlc/pipeline-state.yaml`, or ask the user.
+1. **Get story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml`, or ask the user.
 
 2. Look for `specs/stories/<story_id>/BRD-*.md` and `specs/stories/<story_id>/EDR-*.md`.
 3. **If BRD exists** → full mode: generate tests from acceptance criteria + EDR edge cases.
@@ -20,7 +20,7 @@ Before starting, check what test sources are available:
    No BRD found in specs/stories/<story_id>/. Two options:
    
    A) Generate BRD first (recommended)
-      → Run /pdlc-wiki to generate BRD with acceptance criteria.
+      → Run /pdlc-design to generate BRD with acceptance criteria.
       → Then come back to /pdlc-test.
    
    B) Generate tests from code analysis only
@@ -103,24 +103,39 @@ Before starting, check what test sources are available:
    }
    ```
 
-7. **Run the tests**:
+7. **Run the tests with code coverage**:
    ```bash
-   dotnet test --verbosity normal
+   dotnet test --collect:"XPlat Code Coverage" --verbosity normal
    ```
+   This generates a `coverage.cobertura.xml` file in the test results folder.
 
-8. **Report results**:
+8. **Parse code coverage** — read the generated `coverage.cobertura.xml`:
+   - Find it in `TestResults/*/coverage.cobertura.xml`
+   - Extract the `line-rate` attribute from the root `<coverage>` element
+   - Convert to percentage: `line-rate * 100`
+   - Read `.pdlc/guardrails.yaml` for `testing.min_coverage` (default: 80%)
+   - If coverage < threshold → WARN (not blocking at test stage, but will block at PR)
+
+9. **Report results**:
    ```
    Test Generation Complete
    ━━━━━━━━━━━━━━━━━━━━━━━━
    Tests generated: 7
    Tests passing:   7/7
+   Code coverage:   85% (threshold: 80%) ✅
    BRD criteria covered: 3/3 (100%)
    EDR edge cases covered: 4/4 (100%)
    
    Spec anchors: N (@spec:BRD-<STORY_ID>)
    ```
 
-9. Next: "Run `/pdlc-loop` for scan-fix cycle, then `/pdlc-pr` to create PR."
+   If coverage is below threshold:
+   ```
+   Code coverage:   62% (threshold: 80%) ⚠️
+   Consider adding more tests to reach 80% coverage.
+   ```
+
+10. Next: "Run `/pdlc-loop` for scan-fix cycle, then `/pdlc-pr` to create PR."
 
 ## Context Files (MANDATORY)
 - `specs/stories/<story_id>/BRD-*.md` — acceptance criteria

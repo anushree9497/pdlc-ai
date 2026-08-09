@@ -26,24 +26,34 @@ Run all quality gates, then create a pull request. BLOCKS if any gate fails.
    If findings → WARN (non-blocking): "⚠️ Spec quality issues found. Consider fixing."
 
    d. **AI code review gate**:
-   Try running `ocr review`.
-   If `ocr` command not found → SKIP with "⏭️ AI review skipped (OCR not installed)"
+   Run `ocr review` in the terminal and process output.
+   Only if terminal returns "not recognized" or "command not found", skip this gate.
    If Critical findings → STOP. "❌ AI review found critical issues. Run `/pdlc-review` or `/pdlc-loop`."
    If only Minor/Info → WARN (non-blocking).
 
    e. **Scan gate**:
-   Try pdlc-scans MCP `scan_all`.
-   If MCP not available or scans not configured → SKIP with "⏭️ Scans skipped (not configured)"
+   Call pdlc-scans MCP `scan_all` and process results.
+   Only if MCP server is not registered or returns connection error, skip this gate.
    If Critical or High findings → STOP. "❌ Critical scan findings. Run `/pdlc-fix`."
 
    f. **Test coverage gate**: Check that BRD acceptance criteria have matching tests:
-   - Read `specs/stories/<story_id>/BRD-*.md` — list all acceptance criteria (A1, A2, ...) (get story ID from `.pdlc/pipeline-state.yaml`)
+   - Read `specs/stories/<story_id>/BRD-*.md` — list all acceptance criteria (A1, A2, ...) (get story ID from `specs/stories/<story_id>/pipeline-state.yaml`)
    - Search test files for `@spec:BRD-*` anchors
    - If any acceptance criterion has NO test → STOP. "❌ BRD criteria A3 has no test. Run `/pdlc-test`."
    - If NO BRD exists (brownfield/quick-start) → SKIP this gate with note:
-     "⚠️ No BRD found — coverage gate skipped. Consider generating BRD with `/pdlc-wiki`."
+     "⚠️ No BRD found — coverage gate skipped. Consider generating BRD with `/pdlc-design`."
 
-   g. **Docs gate**: Check if docs exist:
+   g. **Code coverage gate**:
+   ```bash
+   dotnet test --collect:"XPlat Code Coverage" --verbosity minimal
+   ```
+   - Find `TestResults/*/coverage.cobertura.xml`
+   - Extract `line-rate` from root `<coverage>` element → multiply by 100 for percentage
+   - Read threshold from `.pdlc/guardrails.yaml` → `testing.min_coverage` (default: 80%)
+   - If coverage < threshold → STOP. "❌ Code coverage X% is below threshold Y%. Add more tests."
+   - If no coverage file generated (tool not available) → WARN: "⚠️ Coverage not measured"
+
+   h. **Docs gate**: Check if docs exist:
    - `docs/API-REFERENCE.md` updated? (if new endpoints were added)
    - `docs/DATA-MODELS.md` updated? (if new entities were added)
    If missing → WARN: "⚠️ Docs not updated. Run `/pdlc-docs`."
@@ -52,13 +62,14 @@ Run all quality gates, then create a pull request. BLOCKS if any gate fails.
    ```
    PR Readiness Gates
    ━━━━━━━━━━━━━━━━━━
-   ✅ Tests:       All passing (23/23)
-   ✅ Spec Drift:   No drift detected
-   ⚠️ Spec Lint:   1 warning (missing acceptance line)
-   ✅ AI Review:    No critical findings
-   ✅ Scans:        No critical/high findings
-   ✅ BRD Coverage: 3/3 acceptance criteria have tests
-   ⚠️ Docs:        API-REFERENCE.md not updated
+   ✅ Tests:         All passing (23/23)
+   ✅ Spec Drift:     No drift detected
+   ⚠️ Spec Lint:     1 warning (missing acceptance line)
+   ✅ AI Review:      No critical findings
+   ✅ Scans:          No critical/high findings
+   ✅ BRD Coverage:   3/3 acceptance criteria have tests
+   ✅ Code Coverage:  85% (threshold: 80%)
+   ⚠️ Docs:          API-REFERENCE.md not updated
    
    Result: READY (2 warnings)
    ```

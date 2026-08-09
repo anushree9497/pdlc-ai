@@ -42,7 +42,7 @@ Open project in Visual Studio → Copilot Chat (Agent mode) → type `/`
 
 ```
 Step 1:  /pdlc-guardrails                          ← define coding rules (brownfield)
-Step 2:  /pdlc-wiki "Your user story description"    ← generates BRD + ARD + EDR drafts
+Step 2:  /pdlc-design "Your user story description"   ← analyze impact + generate BRD + ARD + EDR
          Review specs/stories/<id>/BRD-*.md, ARD-*.md, EDR-*.md
 Step 3:  /pdlc-approve                              ← approve docs after review
 Step 4:  /pdlc-specify                              ← define requirements from BRD
@@ -57,19 +57,19 @@ Step 10: /pdlc-pr                                   ← create PR (checks all ga
 ## Automated Flow (one command)
 
 ```
-/pdlc-ship "As a user I want to reset my password"
+/pdlc-ship "As a user I want to export reports as PDF"
 ```
 
 Pipeline runs:
 1. Analyze → Generate BRD + ARD + EDR
 2. **⏸️ STOPS** → review docs → run `/pdlc-approve`
-3. Re-run: `/pdlc-ship "your story" --approved`
+3. Re-run: `/pdlc-ship --continue`
 4. Specify → Plan → Implement → Test → Quality Loop → PR (fully automated)
 
 ## Hotfix (skip docs)
 
 ```
-/pdlc-ship Story #<WORK_ITEM_ID> --hotfix
+/pdlc-ship --hotfix "quick config fix"
 ```
 
 Minimal: implement → test → scan → PR. No BRD/ARD/EDR.
@@ -116,7 +116,7 @@ Or let `pdlc open-service` do it automatically (see Step 4 below).
 
 ```
 Step 1: /pdlc-analyze Story #<WORK_ITEM_ID>  ← identify affected services
-Step 2: /pdlc-wiki                           ← generate BRD + ARD (NOT EDR yet)
+Step 2: /pdlc-design                          ← analyze + generate BRD + ARD (NOT EDR yet)
         Review specs/stories/<id>/BRD-<id>.md, ARD-<id>.md
 Step 3: /pdlc-approve                        ← approve BRD + ARD
 Step 4: /pdlc-tasks                          ← create Azure DevOps tasks + open services
@@ -132,7 +132,7 @@ Step 4 runs `pdlc open-service` for each affected service, which:
 
 ```
 Step 5:  /pdlc-guardrails                    ← extract patterns from THIS service's code
-Step 6:  /pdlc-wiki                           ← generate EDR (sees actual code now)
+Step 6:  /pdlc-design --doc EDR                ← generate EDR (sees actual code now)
          Review specs/stories/<id>/EDR-<id>-<service-name>.md
 Step 7:  /pdlc-approve --doc EDR              ← approve EDR
 Step 8:  /pdlc-specify                        ← requirements from BRD
@@ -151,7 +151,7 @@ Repeat Steps 5-14 for each affected service.
 ### In Orchestration Repo
 
 ```
-/pdlc-ship Story #<WORK_ITEM_ID>
+/pdlc-ship Story #<WORK_ITEM_ID> --orchestrate
 ```
 
 Runs Phase 1 → generates BRD + ARD → **STOPS for review**.
@@ -165,14 +165,14 @@ Then it creates tasks and sets up service repos.
 ### In Each Service Repo
 
 ```
-/pdlc-ship Story #<WORK_ITEM_ID>
+/pdlc-ship --continue
 ```
 
 Generates EDR → **STOPS for review**.
 
 ```
 /pdlc-approve --doc EDR
-/pdlc-ship Story #<WORK_ITEM_ID> --approved
+/pdlc-ship --continue
 ```
 
 Runs Phase 2-4 automatically → specify → plan → implement → test → quality → PR.
@@ -206,7 +206,7 @@ my-service/
 ├── .github/
 │   └── prompts/                    ← Copilot slash commands (type / to use)
 │       ├── pdlc-ship.prompt.md
-│       ├── pdlc-wiki.prompt.md
+│       ├── pdlc-design.prompt.md
 │       ├── pdlc-approve.prompt.md
 │       └── ... (20+ commands)
 ├── .pdlc/
@@ -214,7 +214,6 @@ my-service/
 │   ├── service-registry.yaml       ← registered microservices
 │   ├── guardrails.yaml             ← coding rules (enforced by /pdlc-plan, /pdlc-implement)
 │   ├── patterns.yaml               ← extracted code patterns
-│   ├── pipeline-state.yaml         ← current pipeline state (for resume)
 │   ├── compiled-context.md         ← compiled story context (token optimization)
 │   ├── scans/                      ← scan results (git-ignored)
 │   └── index/                      ← ChromaDB index (git-ignored)
@@ -223,10 +222,11 @@ my-service/
 ├── .env.example                    ← template for .env
 ├── specs/
 │   ├── stories/
-│   │   ├── <story-id>/             ← per-story docs
+│   │   ├── <story-id>/             ← per-story docs + state
 │   │   │   ├── BRD-<story-id>.md
 │   │   │   ├── ARD-<story-id>.md
-│   │   │   └── EDR-<id>-<service>.md
+│   │   │   ├── EDR-<id>-<service>.md
+│   │   │   └── pipeline-state.yaml ← story-level pipeline state (for resume)
 │   │   └── <another-story>/
 │   │       └── ...
 │   ├── BRD-master.md               ← living master (appended on approval)
@@ -262,10 +262,13 @@ my-service/
 
 | Command | Phase | What it does |
 |---------|-------|-------------|
-| `/pdlc-ship` | All | Full automated pipeline (story → PR) |
+| `/pdlc-ship "story"` | All | Standalone automated pipeline (story → PR) |
+| `/pdlc-ship --orchestrate` | 1 | Orchestration mode (docs + tasks only) |
+| `/pdlc-ship --continue` | 2-4 | Resume from pipeline state (service or after approval) |
+| `/pdlc-ship --hotfix` | 3-4 | Skip docs, implement → PR |
 | `/pdlc-analyze` | 1 | Identify affected services |
 | `/pdlc-tasks` | 1 | Create Azure DevOps tasks |
-| `/pdlc-wiki` | 1 | Generate BRD/ARD/EDR drafts |
+| `/pdlc-design` | 1 | Analyze impact + generate BRD/ARD/EDR |
 | `/pdlc-approve` | 1 | Approve docs → unlock coding |
 | `/pdlc-guardrails` | 1 | Define coding rules |
 | `/pdlc-specify` | 2 | Define requirements from BRD |

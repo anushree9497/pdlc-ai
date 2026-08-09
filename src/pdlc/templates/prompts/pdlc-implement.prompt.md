@@ -27,7 +27,7 @@ Before starting, verify:
 
 ## Instructions
 
-1. **Get story ID** — read from `.pdlc/pipeline-state.yaml`, or ask the user.
+1. **Get story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml`, or ask the user.
 
 2. **Load design context**:
    - Read the story docs from `specs/stories/<story_id>/` directly.
@@ -90,7 +90,12 @@ Before starting, verify:
    Docs updated: API-REFERENCE.md, DATA-MODELS.md
    ```
 
-10. Next: "Run `/pdlc-test` to generate remaining test cases, then `/pdlc-loop` for scan-fix cycle."
+10. Next steps:
+    ```
+    Next:
+      /pdlc-test       → generate test cases from BRD criteria
+      /pdlc-docs       → update code documentation (if new APIs/models added)
+    ```
 
 ## Context Files (MANDATORY — read ALL)
 - `specs/stories/<story_id>/` — BRD/ARD/EDR for this story

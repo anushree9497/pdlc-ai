@@ -11,14 +11,14 @@ Create a technical plan that respects architecture decisions and enforces coding
 
 Before starting, verify:
 
-1. **Get story ID** — read from `.pdlc/pipeline-state.yaml`, or ask the user.
+1. **Get story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml`, or ask the user.
 
 2. Look for `specs/stories/<story_id>/ARD-*.md` and `specs/stories/<story_id>/EDR-*.md`.
 3. Look for `specs/` (requirements from `/pdlc-specify`).
 4. If **requirements exist but no ARD/EDR** → warn:
    ```
    ⚠️ No ARD/EDR found. The plan won't have architecture/design guardrails.
-   Run /pdlc-wiki to generate them, or continue with patterns-only mode.
+   Run /pdlc-design to generate them, or continue with patterns-only mode.
    ```
    If user continues, skip ARD/EDR checks. Use only `.pdlc/patterns.yaml` as guardrails.
 5. If **no requirements exist** → stop:

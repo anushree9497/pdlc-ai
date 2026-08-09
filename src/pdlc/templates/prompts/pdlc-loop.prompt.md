@@ -17,18 +17,18 @@ Run AI code review, SonarQube/BlackDuck scans, and spec drift check in a loop. F
 
 2. For each iteration (1 to max):
 
-   a. **AI Code Review** — try running:
+   a. **AI Code Review** — run this command in the terminal:
    ```bash
    ocr review
    ```
-   If `ocr` command not found → SKIP with note: "⏭️ OCR not installed — skipping AI review"
+   Process the output. Only if the terminal returns "not recognized" or "command not found", skip this step.
    Captures: bugs, security issues, performance, architecture concerns.
 
-   b. **SonarQube + BlackDuck scan** — try **pdlc-scans MCP** tool `scan_all`.
-   If MCP not available or scans not configured → SKIP with note: "⏭️ Scans not configured — skipping"
+   b. **SonarQube + BlackDuck scan** — call **pdlc-scans MCP** tool `scan_all`.
+   Process the results. Only if the MCP server is not registered or returns connection error, skip this step.
    Captures: code smells, vulnerabilities, CVEs, license violations.
 
-   If BOTH OCR and scans are unavailable, run only spec drift check (step f) and proceed.
+   If BOTH steps failed to run (command not found + MCP not registered), run only spec drift check (step f) and proceed.
 
    c. **Merge findings** — deduplicate across AI review and scans:
    ```
@@ -44,7 +44,7 @@ Run AI code review, SonarQube/BlackDuck scans, and spec drift check in a loop. F
 
    d. **Fix** — apply fixes for Critical + Major findings:
    - Read `.pdlc/patterns.yaml` — fixes MUST follow existing patterns
-   - Read `specs/stories/<story_id>/EDR-*.md` — fixes MUST NOT violate the design (get story ID from `.pdlc/pipeline-state.yaml`)
+   - Read `specs/stories/<story_id>/EDR-*.md` — fixes MUST NOT violate the design (get story ID from `specs/stories/<story_id>/pipeline-state.yaml`)
    - Edit the code directly
    - For overlapping findings (same line from both AI review and SonarQube), fix once
 

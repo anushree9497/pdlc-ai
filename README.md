@@ -64,9 +64,12 @@ You'll see all `pdlc-*` commands. Start with:
 
 | Command | Phase | Description |
 |---------|-------|-------------|
-| `/pdlc-ship` | All | Full automated pipeline: story → PR |
+| `/pdlc-ship "story"` | All | Standalone: full automated pipeline |
+| `/pdlc-ship --orchestrate` | 1 | Multi-service: docs + tasks |
+| `/pdlc-ship --continue` | 2-4 | Resume from pipeline state |
+| `/pdlc-ship --hotfix` | 3-4 | Quick fix: skip docs |
 | `/pdlc-analyze` | 1 | Identify affected services |
-| `/pdlc-wiki` | 1 | Generate BRD/ARD/EDR drafts |
+| `/pdlc-design` | 1 | Analyze impact + generate BRD/ARD/EDR drafts |
 | `/pdlc-approve` | 1 | Review + approve docs |
 | `/pdlc-guardrails` | 1 | Define coding rules |
 | `/pdlc-specify` | 2 | Define requirements from BRD |

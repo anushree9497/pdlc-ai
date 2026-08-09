@@ -11,56 +11,52 @@ Two-phase pipeline:
 1. **Phase 1 (AI-assisted, human-reviewed)**: Generate BRD/ARD/EDR → STOP for review → user approves
 2. **Phase 2-4 (fully automated)**: Specify → Plan → Implement → Test → Quality → PR
 
-## Usage
+## Usage — Each Mode Has Distinct Input
 
-The user provides a story description or ID after this command. Use EXACTLY what the user typed — do NOT substitute example values.
+Use EXACTLY what the user typed — do NOT substitute example values.
 
-Examples of how users invoke this command:
-- `/pdlc-ship Story #4521` — with a work item ID
-- `/pdlc-ship "As a user I want to export reports as PDF"` — natural language
-- `/pdlc-ship Story #4521 --approved` — docs already approved
-- `/pdlc-ship Story #4521 --hotfix` — skip docs for small changes
+| Input | Mode | What it does |
+|-------|------|-------------|
+| `/pdlc-ship "story description"` | **Standalone** | Full pipeline (Phase 1-4) in current repo |
+| `/pdlc-ship Story #<ID>` | **Standalone** | Same, but fetches story from Azure DevOps first |
+| `/pdlc-ship Story #<ID> --orchestrate` | **Orchestration** | Phase 1 only: BRD/ARD + tasks + service setup |
+| `/pdlc-ship --continue` | **Continue** | Reads `pipeline-state.yaml`, resumes from where it left off (Phase 2-4) |
+| `/pdlc-ship --hotfix "fix description"` | **Hotfix** | Skip docs, implement → test → scan → PR |
+
+**How to pick the right one:**
+- Working in a single repo? → `/pdlc-ship "story"` or `/pdlc-ship Story #<ID>`
+- In orchestration repo with multiple services? → `/pdlc-ship Story #<ID> --orchestrate`
+- In a service repo after orchestration set it up? → `/pdlc-ship --continue`
+- Small bug fix, no docs needed? → `/pdlc-ship --hotfix "description"`
+- Docs already approved, want to resume? → `/pdlc-ship --continue`
 
 **IMPORTANT**: Use the user's actual story description/ID throughout. Generate a unique story ID from the description if no ID is given.
-
-## Auto-Detection (no flags needed for mode)
-
-The command reads files on disk to decide which mode to run:
-
-| What it finds | Mode | Runs |
-|--------------|------|------|
-| `.pdlc/service-registry.yaml` with 2+ services, no `pipeline-state.yaml`, AND analysis shows child services affected | **Orchestration** | Phase 1 only |
-| `.pdlc/service-registry.yaml` with 2+ services, but analysis shows changes ONLY in this repo (no child services affected) | **Standalone** | Phase 1-4 (self-only) |
-| `.pdlc/pipeline-state.yaml` exists + `specs/stories/<id>/BRD-*.md` exists | **Service** | Phase 2-4 |
-| No registry or single-service registry, no pipeline state | **Standalone** | Phase 1-4 |
-| `--hotfix` flag | **Hotfix** | Implement + test + scan + PR (skip docs) |
 
 ## Approval Check
 
 Before running Phase 2.3+ (specify, plan, implement):
-1. Read `.pdlc/pipeline-state.yaml`
+1. Read `specs/stories/<STORY_ID>/pipeline-state.yaml`
 2. Check `docs_approved: true`
-3. If NOT approved AND no `--approved` flag → STOP:
+3. If NOT approved → STOP:
    ```
    ❌ Documents not yet approved.
-   Review docs in specs/stories/<USER_STORY_ID>/, then run:
+   Review docs in specs/stories/<STORY_ID>/, then run:
      /pdlc-approve
    After approval, re-run:
-     /pdlc-ship Story #<USER_STORY_ID> --approved
+     /pdlc-ship --continue
    ```
-4. If `--approved` flag is passed, set `docs_approved: true` in pipeline state.
 
 ## Stale State Cleanup
 
 Before starting, check for leftover state from a previous run:
 
-1. Read `.pdlc/pipeline-state.yaml` (if exists).
+1. Read `specs/stories/<STORY_ID>/pipeline-state.yaml` (if exists).
 2. If `story_id` in the file does NOT match the story the user provided → stale state.
 3. Clean up:
    ```
    ⚠️ Found state from a previous story (#<OLD_ID>). Cleaning up...
    - Previous story docs preserved in specs/stories/<OLD_ID>/
-   - Cleared .pdlc/pipeline-state.yaml
+   - Previous story state preserved in specs/stories/<OLD_ID>/pipeline-state.yaml
    - Ready for new story #<USER_STORY_ID>
    ```
 4. Do NOT delete previous story folders — they stay in `specs/stories/` for history.
@@ -89,8 +85,8 @@ Before making any changes:
 
 ## Pipeline State Updates
 
-**After EVERY step**, update `.pdlc/pipeline-state.yaml` by writing to the file.
-This is how resume works — if the chat crashes, the state is on disk.
+**After EVERY step**, update `specs/stories/<STORY_ID>/pipeline-state.yaml` by writing to the file.
+State lives WITH the story — this supports multiple stories in parallel, each on its own branch.
 
 Write this YAML structure after each step:
 
@@ -140,7 +136,7 @@ When **resuming**, read `stage` and skip to that phase. Example:
 
 ## ORCHESTRATION MODE
 
-Detected when: service registry has 2+ services AND no pipeline-state.yaml AND analysis (Step 1.1) finds that child services are affected.
+Triggered by: `/pdlc-ship Story #<ID> --orchestrate`
 
 **IMPORTANT**: If Step 1.1 analysis determines that ALL changes are in the orchestration repo itself (no child services affected), switch to **STANDALONE MODE** instead. Print: "ℹ️ Changes are only in this repo — running standalone mode (no service handoff needed)."
 
@@ -151,7 +147,7 @@ Detected when: service registry has 2+ services AND no pipeline-state.yaml AND a
 - Fetch story details from Azure DevOps MCP (if work item ID given)
 - Identify affected services and impact level
 - Create `specs/stories/<story_id>/` folder
-- **Update state**: write `stage: phase_1.2` to `.pdlc/pipeline-state.yaml`
+- **Update state**: write `stage: phase_1.2` to `specs/stories/<STORY_ID>/pipeline-state.yaml`
 - Git commit: `pdlc: Phase 1.1 — analyzed story #<ID>`
 - Print: `✅ 1.1: Analyzed — 2 services affected`
 
@@ -197,7 +193,7 @@ Detected when: service registry has 2+ services AND no pipeline-state.yaml AND a
   ✅ 1.4: Service repos set up
 
   Open each service in Visual Studio and run:
-    /pdlc-ship Story #<USER_STORY_ID>
+    /pdlc-ship --continue
   
   Services to complete:
     (list actual affected services from Step 1.1 analysis)
@@ -205,11 +201,23 @@ Detected when: service registry has 2+ services AND no pipeline-state.yaml AND a
 
 ---
 
-## SERVICE MODE
+## CONTINUE MODE (service repo or resume)
 
-Detected when: `.pdlc/pipeline-state.yaml` exists AND `specs/stories/<id>/BRD-*.md` exists.
+Triggered by: `/pdlc-ship --continue`
 
-The service chat has NO memory of the orchestration chat. It knows what to do purely from the files on disk.
+**How to find the story:**
+1. Check current git branch — if `feature/story-<ID>`, extract the story ID
+2. If on `main` or another branch, scan `specs/stories/*/pipeline-state.yaml` for in-progress stories
+3. If multiple found, ask user which story to continue
+4. If none found → STOP: "No story in progress. Run `/pdlc-design` first."
+
+**Branch safety net:**
+- If `pipeline-state.yaml` found but NOT on a feature branch → create one:
+  ```bash
+  git checkout -b feature/story-<STORY_ID>
+  ```
+
+Reads `specs/stories/<STORY_ID>/pipeline-state.yaml` to determine current stage and what to do next. The chat has NO memory of previous runs. It knows what to do purely from the files on disk.
 
 ### Phase 2 — Develop
 
@@ -241,10 +249,10 @@ The service chat has NO memory of the orchestration chat. It knows what to do pu
 ⚠️ REVIEW REQUIRED — this EDR drives code generation.
    1. Review the EDR above
    2. Run: /pdlc-approve --doc EDR
-   3. Then re-run: /pdlc-ship Story #<USER_STORY_ID> --approved
+   3. Then re-run: /pdlc-ship --continue
 ```
 - **STOP HERE** — do not proceed to coding until EDR is approved.
-- If `--approved` flag was passed, check if `docs_approved: true`. If not, still STOP.
+- In `--continue` mode, check if `docs_approved: true` in pipeline state. If not, still STOP and remind user to run `/pdlc-approve`.
 
 **Step 2.3: Specify requirements** (runs only after ALL docs approved)
 - Check `docs_approved: true` in pipeline state — if false, STOP
@@ -276,15 +284,18 @@ The service chat has NO memory of the orchestration chat. It knows what to do pu
 **Step 3.1: Generate tests**
 - Generate tests from BRD acceptance criteria + EDR edge cases (from `specs/stories/<story_id>/`)
 - Add `@spec:BRD-*` anchors
-- Run tests
+- Run tests with coverage: `dotnet test --collect:"XPlat Code Coverage" --verbosity normal`
+- Parse `TestResults/*/coverage.cobertura.xml` for line-rate percentage
+- Read threshold from `.pdlc/guardrails.yaml` → `testing.min_coverage` (default: 80%)
+- If coverage < threshold, generate additional tests to improve coverage
 - **Update state**: write `stage: phase_3.2`, `last_completed: "3.1 - Tests generated"`
 - Git commit: `pdlc: Phase 3.1 — tests generated`
-- Print: `✅ 3.1: 12 tests generated (100% BRD coverage)`
+- Print: `✅ 3.1: 12 tests generated (100% BRD coverage, 85% code coverage)`
 
 **Step 3.2: Quality loop** (max 3 iterations)
 - For each iteration, run ONLY the tools that are available:
-  1. AI code review: try `ocr review` — if `ocr` command not found, SKIP with note "⏭️ OCR not installed"
-  2. SonarQube + BlackDuck: try pdlc-scans MCP `scan_all` — if MCP not available or scans not configured, SKIP with note "⏭️ Scans not configured"
+  1. AI code review: Run `ocr review` in the terminal. If the command fails with "not recognized" or "not found" error, SKIP and note "⏭️ OCR not installed". Otherwise process the output normally.
+  2. SonarQube + BlackDuck: Call pdlc-scans MCP `scan_all`. If the MCP server is not registered or returns connection error, SKIP and note "⏭️ Scans not configured". Otherwise process results normally.
   3. Spec drift: Search for `@spec:` anchors in code, verify referenced docs in `specs/stories/` exist
   4. Fix Critical + Major findings from whatever tools DID run
   5. Re-run tests — revert if broken
@@ -302,9 +313,10 @@ The service chat has NO memory of the orchestration chat. It knows what to do pu
 - Tests passing → must pass (REQUIRED)
 - Spec drift → must pass (REQUIRED)
 - Spec lint → warn only
-- AI code review (`ocr`) → no critical (SKIP if not installed)
-- Scans (SonarQube/BlackDuck) → no critical/high (SKIP if not configured)
+- AI code review → run `ocr review`, check for critical (skip only if command returns "not found" error)
+- Scans → call pdlc-scans MCP `scan_all`, check for critical/high (skip only if MCP not registered)
 - BRD test coverage → must pass (REQUIRED)
+- Code coverage → must meet threshold from guardrails.yaml (REQUIRED, default 80%)
 - Docs updated → warn only
 - Mark skipped gates as "⏭️ skipped (tool not available)" in the output
 - A gate that was skipped does NOT count as failed
@@ -317,7 +329,7 @@ The service chat has NO memory of the orchestration chat. It knows what to do pu
 - Generate PR description with gate results
 - Include links to approved BRD/ARD/EDR in `specs/stories/<story_id>/`
 - Create PR via Azure DevOps MCP
-- Link work item (read task ID from `.pdlc/pipeline-state.yaml`)
+- Link work item (read task ID from `specs/stories/<STORY_ID>/pipeline-state.yaml`)
 - **Update state**: write `stage: completed`, `pr_id: "<PR_NUMBER>"`, `last_completed: "4.2 - PR created"`
 - Git commit: `pdlc: Phase 4.2 — PR created`
 - Print: `✅ 4.2: PR #567 created`
@@ -349,7 +361,7 @@ Phase 4 — Ship
 
 ## STANDALONE MODE
 
-Detected when: no service registry (or single service) AND no pipeline state.
+Triggered by: `/pdlc-ship "story description"` or `/pdlc-ship Story #<ID>` (no `--orchestrate` flag).
 Runs all phases (1-4) in one repo.
 
 Same as Orchestration Phase 1 (analyze, BRD/ARD) + Service Phase 2-4, but no multi-repo handoff.
@@ -364,9 +376,7 @@ Two review stops still apply:
 
 ## HOTFIX MODE
 
-```
-/pdlc-ship Story #<USER_STORY_ID> --hotfix
-```
+Triggered by: `/pdlc-ship --hotfix "fix description"` or `/pdlc-ship --hotfix Story #<ID>`
 
 Skips BRD/ARD/EDR entirely. No review stops. Minimal pipeline:
 1. Fetch story from Azure DevOps
@@ -385,17 +395,17 @@ For one-line bug fixes, config changes, dependency updates.
 If the pipeline stops mid-way (error, license violation, etc.):
 
 1. Fix the issue manually
-2. Run the same command again:
+2. Run:
    ```
-   /pdlc-ship Story #<USER_STORY_ID> --approved
+   /pdlc-ship --continue
    ```
-3. It reads `.pdlc/pipeline-state.yaml`, sees `stage: phase_3.2_failed`
+3. It reads `specs/stories/<STORY_ID>/pipeline-state.yaml`, sees `stage: phase_3.2_failed`
 4. Resumes from Phase 3.2 (doesn't re-run Phase 2)
 
 If stopped at a review point (`phase_1.2_review` or `phase_2.2_review`):
 1. Review and edit the docs
 2. Run `/pdlc-approve`
-3. Re-run `/pdlc-ship Story #<USER_STORY_ID> --approved`
+3. Run `/pdlc-ship --continue`
 
 ---
 
@@ -408,7 +418,7 @@ If stopped at a review point (`phase_1.2_review` or `phase_2.2_review`):
 - Azure DevOps MCP unreachable → STOP
 - Uncommitted changes in working directory → STOP
 
-When stopped, update `.pdlc/pipeline-state.yaml` with the failure point:
+When stopped, update `specs/stories/<STORY_ID>/pipeline-state.yaml` with the failure point:
 ```yaml
 stage: phase_X.Y_failed
 failure_reason: "<actual reason>"
@@ -418,7 +428,7 @@ Show (with ACTUAL values from this run):
 ```
 ❌ Pipeline stopped at Phase X.Y (<phase name>)
    Reason: <actual failure reason>
-   Action: Fix manually, then re-run /pdlc-ship Story #<USER_STORY_ID> --approved
+   Action: Fix manually, then re-run /pdlc-ship --continue
    Branch: feature/story-<USER_STORY_ID> (rollback: git reset --hard HEAD~1)
 ```
 

@@ -329,24 +329,20 @@ def compile():
     context file that reduces token usage.
     """
     cwd = Path.cwd()
-    state_file = cwd / ".pdlc" / "pipeline-state.yaml"
+    stories_dir = cwd / "specs" / "stories"
 
-    if not state_file.exists():
-        console.print("[red]No pipeline state found. Run /pdlc-ship or /pdlc-wiki first.[/]")
-        sys.exit(1)
+    story_id = None
+    if stories_dir.exists():
+        for d in sorted(stories_dir.iterdir(), reverse=True):
+            if d.is_dir() and (d / "pipeline-state.yaml").exists():
+                story_id = d.name
+                break
 
-    with open(state_file) as f:
-        state = yaml.safe_load(f) or {}
-
-    story_id = state.get("story_id", "")
     if not story_id:
-        console.print("[red]No story_id in pipeline state.[/]")
+        console.print("[red]No story with pipeline state found. Run /pdlc-design first.[/]")
         sys.exit(1)
 
-    story_dir = cwd / "specs" / "stories" / story_id
-    if not story_dir.exists():
-        console.print(f"[red]Story folder not found: {story_dir}[/]")
-        sys.exit(1)
+    story_dir = stories_dir / story_id
 
     sections: list[str] = []
     sections.append(f"# Context for Story #{story_id}\n")
@@ -476,10 +472,18 @@ def verify():
 def pipeline_status():
     """Show current pipeline state for the active story."""
     cwd = Path.cwd()
-    state_file = cwd / ".pdlc" / "pipeline-state.yaml"
+    stories_dir = cwd / "specs" / "stories"
 
-    if not state_file.exists():
-        console.print("[yellow]No active pipeline. Run /pdlc-ship to start.[/]")
+    state_file = None
+    if stories_dir.exists():
+        for d in sorted(stories_dir.iterdir(), reverse=True):
+            candidate = d / "pipeline-state.yaml"
+            if d.is_dir() and candidate.exists():
+                state_file = candidate
+                break
+
+    if not state_file:
+        console.print("[yellow]No active pipeline. Run /pdlc-design to start.[/]")
         return
 
     with open(state_file) as f:
@@ -709,6 +713,23 @@ def open_service(
         console.print(f"[green]Copied {copied_specs} spec files (BRD + ARD) to specs/stories/{story_id}/[/]")
         console.print("[dim]EDR will be generated after indexing the service code[/]")
 
+    if story_id:
+        try:
+            subprocess.run(
+                ["git", "checkout", "-b", f"feature/story-{story_id}"],
+                cwd=repo_path, check=True, capture_output=True, text=True,
+            )
+            console.print(f"[green]Created branch feature/story-{story_id}[/]")
+        except subprocess.CalledProcessError:
+            subprocess.run(
+                ["git", "checkout", f"feature/story-{story_id}"],
+                cwd=repo_path, capture_output=True, text=True,
+            )
+            console.print(f"[dim]Switched to existing branch feature/story-{story_id}[/]")
+
+    story_state_dir = repo_path / "specs" / "stories" / story_id if story_id else svc_pdlc
+    story_state_dir.mkdir(parents=True, exist_ok=True)
+
     pipeline_state = {
         "story_id": story_id,
         "task_id": task_id,
@@ -721,7 +742,7 @@ def open_service(
         "ard_approved": False,
         "edr_approved": False,
     }
-    with open(svc_pdlc / "pipeline-state.yaml", "w") as f:
+    with open(story_state_dir / "pipeline-state.yaml", "w") as f:
         yaml.dump(pipeline_state, f, default_flow_style=False)
 
     sln_files = list(repo_path.glob("*.sln"))
@@ -777,11 +798,19 @@ def status():
             table.add_row(svc.name, svc.tech, svc.description[:60])
         console.print(table)
 
-    state_file = cwd / ".pdlc" / "pipeline-state.yaml"
-    if state_file.exists():
-        with open(state_file) as f:
-            state = yaml.safe_load(f) or {}
-        console.print(f"\n[bold]Active Pipeline:[/] Story #{state.get('story_id', '?')} — {state.get('stage', '?')}")
+    stories_dir = cwd / "specs" / "stories"
+    if stories_dir.exists():
+        active = []
+        for d in sorted(stories_dir.iterdir()):
+            sf = d / "pipeline-state.yaml"
+            if d.is_dir() and sf.exists():
+                with open(sf) as f:
+                    s = yaml.safe_load(f) or {}
+                active.append(f"Story #{s.get('story_id', '?')} — {s.get('stage', '?')}")
+        if active:
+            console.print(f"\n[bold]Active Pipelines:[/]")
+            for a in active:
+                console.print(f"  {a}")
 
     console.print("\n[bold]Commands:[/]")
     _print_commands()
@@ -793,7 +822,7 @@ def _print_commands():
     console.print("\n  [bold cyan]Phase 1 — Analyze & Design (stops for review):[/]")
     console.print("  /pdlc-analyze   — Identify affected services")
     console.print("  /pdlc-tasks     — Create tasks in Azure DevOps + open service")
-    console.print("  /pdlc-wiki      — Generate BRD/ARD/EDR drafts (per-story)")
+    console.print("  /pdlc-design    — Analyze impact + generate BRD/ARD/EDR drafts")
     console.print("  /pdlc-approve   — Review + approve docs → unlocks coding")
     console.print("  /pdlc-guardrails — Define coding rules and patterns")
     console.print("\n  [bold cyan]Phase 2 — Develop:[/]")
