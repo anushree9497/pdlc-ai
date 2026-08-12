@@ -64,9 +64,46 @@ Before starting, verify:
    - Tests to write
    - Guardrail compliance checklist
 
-6. Save plan to `plans/`.
+6. Save plan narrative to `plans/`.
 
-7. Next: "Run `/pdlc-implement` to generate code."
+7. **Generate task tracker** — save to `specs/stories/<story_id>/tasks.yaml`:
+   ```yaml
+   story_id: "<STORY_ID>"
+   generated_at: "<TIMESTAMP>"
+   tasks:
+     - id: "TASK-001"
+       type: "implement"
+       description: "Create UserController with CRUD endpoints"
+       file: "src/Controllers/UserController.cs"
+       source: "EDR-<STORY_ID> §3.1"
+       status: "pending"
+       completed_at: ""
+     - id: "TASK-002"
+       type: "implement"
+       description: "Add UserService with business logic"
+       file: "src/Services/UserService.cs"
+       source: "EDR-<STORY_ID> §3.2"
+       status: "pending"
+       completed_at: ""
+     - id: "TASK-003"
+       type: "test"
+       description: "Unit tests for UserService"
+       file: "tests/UserServiceTests.cs"
+       source: "BRD-<STORY_ID> AC-1"
+       status: "pending"
+       completed_at: ""
+     # ... one task per file/change from the plan
+   findings: []
+   ```
+   
+   Rules for task generation:
+   - One task per file to create or modify
+   - `type` is one of: `implement`, `test`, `config`, `migration`, `dependency`
+   - `source` references the BRD/ARD/EDR section that drives this task
+   - All tasks start as `pending`
+   - Test tasks reference BRD acceptance criteria
+
+8. Next: "Run `/pdlc-implement` to generate code."
 
 ## Context Files (MANDATORY)
 - `specs/stories/<story_id>/` — BRD/ARD/EDR for this story

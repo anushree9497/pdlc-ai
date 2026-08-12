@@ -25,12 +25,26 @@ Use EXACTLY what the user typed — do NOT substitute example values.
 | `/pdlc-ship --continue` | **Continue** | Reads `pipeline-state.yaml`, resumes from where it left off (Phase 2-4) |
 | `/pdlc-ship --hotfix "fix description"` | **Hotfix** | Skip docs, implement → test → scan → PR |
 
+**Optional flags** (can be combined with any mode above):
+
+| Flag | Effect |
+|------|--------|
+| `--skip-build` | Skip `dotnet build` and `dotnet test` steps. Code is still generated but not compiled/tested. Quality loop and PR still run. |
+| `--skip-tests` | Skip test generation and execution only. Build still runs if possible. |
+| `--skip-scans` | Skip SonarQube/BlackDuck scans even if configured. |
+
+Examples:
+- `/pdlc-ship --continue --skip-build` — resume from where it left off, skip build/test
+- `/pdlc-ship "story description" --skip-build` — full pipeline but no build/test
+- `/pdlc-ship --hotfix "fix" --skip-tests` — hotfix without tests
+
 **How to pick the right one:**
 - Working in a single repo? → `/pdlc-ship "story"` or `/pdlc-ship Story #<ID>`
 - In orchestration repo with multiple services? → `/pdlc-ship Story #<ID> --orchestrate`
 - In a service repo after orchestration set it up? → `/pdlc-ship --continue`
 - Small bug fix, no docs needed? → `/pdlc-ship --hotfix "description"`
 - Docs already approved, want to resume? → `/pdlc-ship --continue`
+- Build not working yet? → add `--skip-build` to any command above
 
 **IMPORTANT**: Use the user's actual story description/ID throughout. Generate a unique story ID from the description if no ID is given.
 
@@ -125,8 +139,8 @@ The `stage` field values and when to write them:
 | Step 2.5 Implement | `phase_3.1` |
 | Step 3.1 Tests | `phase_3.2` |
 | Step 3.2 Quality loop | `phase_4.1` |
-| Step 4.1 Gates | `phase_4.2` |
-| Step 4.2 PR created | `completed` |
+| Step 4.1 Final report | `ready_for_pr` |
+| After /pdlc-pr | `completed` |
 | Any failure | `phase_X.Y_failed` |
 
 When **resuming**, read `stage` and skip to that phase. Example:
@@ -267,97 +281,114 @@ Reads `specs/stories/<STORY_ID>/pipeline-state.yaml` to determine current stage 
 **Step 2.4: Plan**
 - Read ARD + EDR + patterns as guardrails from `specs/stories/<story_id>/`
 - Create technical plan → `plans/`
+- Generate task tracker → `specs/stories/<story_id>/tasks.yaml` (one task per file to create/modify, each with `status: pending`)
 - Validate against guardrails — fix violations automatically
 - **Update state**: write `stage: phase_2.5`, `last_completed: "2.4 - Plan created"`
 - Git commit: `pdlc: Phase 2.4 — plan created`
-- Print: `✅ 2.4: Plan created (8 files, 3 modified)`
+- Print: `✅ 2.4: Plan created (N tasks in tasks.yaml)`
 
 **Step 2.5: Implement**
 - Read EDR design + patterns + plan
+- Read `specs/stories/<story_id>/tasks.yaml` for the task list
 - Generate code with `@spec` anchors and XML docs
+- **After each file is generated**, update `tasks.yaml`: set task `status: "completed"`, `completed_at: "<TIMESTAMP>"`
 - Update `docs/API-REFERENCE.md` and `docs/DATA-MODELS.md`
-- Run tests: `dotnet test --verbosity minimal`
+- If `--skip-build` was NOT specified:
+  - Run: `dotnet build --verbosity minimal`
+  - If build succeeds, run: `dotnet test --verbosity minimal`
+  - If build fails, print: `⚠️ Build failed. Consider re-running with --skip-build. Continuing without test validation.`
+- If `--skip-build` was specified:
+  - Print: `⏭️ 2.5: Build/test skipped (--skip-build)`
 - **Update state**: write `stage: phase_3.1`, `last_completed: "2.5 - Code implemented"`
 - Git commit: `pdlc: Phase 2.5 — code implemented`
-- Print: `✅ 2.5: Code generated (5 files, 8 tests, all passing)`
+- Print: `✅ 2.5: Code generated — N/N tasks completed`
 
 ### Phase 3 — Test & Quality
 
 **Step 3.1: Generate tests**
-- Generate tests from BRD acceptance criteria + EDR edge cases (from `specs/stories/<story_id>/`)
-- Add `@spec:BRD-*` anchors
-- Run tests with coverage: `dotnet test --collect:"XPlat Code Coverage" --verbosity normal`
-- Parse `TestResults/*/coverage.cobertura.xml` for line-rate percentage
-- Read threshold from `.pdlc/guardrails.yaml` → `testing.min_coverage` (default: 80%)
-- If coverage < threshold, generate additional tests to improve coverage
+- If `--skip-build` or `--skip-tests` was specified:
+  - Still generate test files from BRD acceptance criteria + EDR edge cases (from `specs/stories/<story_id>/`)
+  - Add `@spec:BRD-*` anchors
+  - Do NOT run `dotnet test` — just save the test files
+  - Print: `⏭️ 3.1: Tests generated but not executed (--skip-build)`
+- Otherwise:
+  - Generate tests from BRD acceptance criteria + EDR edge cases (from `specs/stories/<story_id>/`)
+  - Add `@spec:BRD-*` anchors
+  - Run tests with coverage: `dotnet test --collect:"XPlat Code Coverage" --verbosity normal`
+  - Parse `TestResults/*/coverage.cobertura.xml` for line-rate percentage
+  - Read threshold from `.pdlc/guardrails.yaml` → `testing.min_coverage` (default: 80%)
+  - If coverage < threshold, generate additional tests to improve coverage
+  - Print: `✅ 3.1: N tests generated (X% BRD coverage, Y% code coverage)`
 - **Update state**: write `stage: phase_3.2`, `last_completed: "3.1 - Tests generated"`
 - Git commit: `pdlc: Phase 3.1 — tests generated`
-- Print: `✅ 3.1: 12 tests generated (100% BRD coverage, 85% code coverage)`
 
 **Step 3.2: Quality loop** (max 3 iterations)
 - For each iteration, run ONLY the tools that are available:
   1. AI code review: Run `ocr review` in the terminal. If the command fails with "not recognized" or "not found" error, SKIP and note "⏭️ OCR not installed". Otherwise process the output normally.
   2. SonarQube + BlackDuck: Call pdlc-scans MCP `scan_all`. If the MCP server is not registered or returns connection error, SKIP and note "⏭️ Scans not configured". Otherwise process results normally.
-  3. Spec drift: Search for `@spec:` anchors in code, verify referenced docs in `specs/stories/` exist
-  4. Fix Critical + Major findings from whatever tools DID run
-  5. Re-run tests — revert if broken
-  6. If NO tools were available (OCR missing + scans not configured), just run spec drift check and proceed
-  7. Repeat until clean or max iterations reached
+  3. If `--skip-scans` specified, skip step 2
+  4. Spec drift: Search for `@spec:` anchors in code, verify referenced docs in `specs/stories/` exist
+  5. **Add all findings to `specs/stories/<story_id>/tasks.yaml`** under `findings` section (deduplicate by file+line)
+  6. Fix Critical + Major findings. **After each fix**, update `tasks.yaml`: set `status: "completed"`, `completed_at`
+  7. If `--skip-build` NOT specified: re-run tests — revert if broken, mark reverted findings as `status: "reverted"`
+  8. If NO tools were available (OCR missing + scans not configured), just run spec drift check and proceed
+  9. Repeat until clean or max iterations reached
 - **Update state**: write `stage: phase_4.1`, `last_completed: "3.2 - Quality loop done"`
 - Git commit after each iteration: `pdlc: Phase 3.2 — quality loop iteration N`
-- Print: `✅ 3.2: Quality loop done (N iterations, X fixed, Y remaining)`
+- Print: `✅ 3.2: Quality loop done (N iterations, X findings fixed, Y skipped) — see tasks.yaml`
 - **On failure** (only for blocking issues like license violations): write `stage: phase_3.2_failed`, `failure_reason: "<reason>"`
 - **Do NOT fail** just because a tool is unavailable — skip it and continue
 
-### Phase 4 — Ship
+### Phase 4 — Final Report & Stop
 
-**Step 4.1: Final gates** (run what's available)
-- Tests passing → must pass (REQUIRED)
-- Spec drift → must pass (REQUIRED)
-- Spec lint → warn only
-- AI code review → run `ocr review`, check for critical (skip only if command returns "not found" error)
-- Scans → call pdlc-scans MCP `scan_all`, check for critical/high (skip only if MCP not registered)
-- BRD test coverage → must pass (REQUIRED)
-- Code coverage → must meet threshold from guardrails.yaml (REQUIRED, default 80%)
-- Docs updated → warn only
-- Mark skipped gates as "⏭️ skipped (tool not available)" in the output
-- A gate that was skipped does NOT count as failed
-- **Update state**: write `stage: phase_4.2`, `last_completed: "4.1 - All gates passed"`
-- **On failure** (only REQUIRED gates): write `stage: phase_4.1_failed`, `failure_reason: "<which gate failed>"`
+**Step 4.1: Final Report**
 
-**Step 4.2: Create PR**
-- Push branch: `git push -u origin feature/story-<ID>`
-- Copy docs from `specs/stories/<story_id>/` to `docs/`
-- Generate PR description with gate results
-- Include links to approved BRD/ARD/EDR in `specs/stories/<story_id>/`
-- Create PR via Azure DevOps MCP
-- Link work item (read task ID from `specs/stories/<STORY_ID>/pipeline-state.yaml`)
-- **Update state**: write `stage: completed`, `pr_id: "<PR_NUMBER>"`, `last_completed: "4.2 - PR created"`
-- Git commit: `pdlc: Phase 4.2 — PR created`
-- Print: `✅ 4.2: PR #567 created`
-
-### Final Summary
-
-Print a summary using the ACTUAL values from this run (story ID, service name, file counts, etc.):
+Read `specs/stories/<story_id>/tasks.yaml` and print a complete summary:
 
 ```
-AI-PDLC Pipeline Complete (<service_name>)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Story: #<actual_id> — <actual_title>
-Mode: Automated (docs reviewed)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AI-PDLC Pipeline Complete — Story #<STORY_ID>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Docs (approved):
-  ✅ BRD, ARD, EDR in specs/stories/<actual_id>/
+  ✅ BRD: specs/stories/<ID>/BRD-<ID>.md
+  ✅ ARD: specs/stories/<ID>/ARD-<ID>.md
+  ✅ EDR: specs/stories/<ID>/EDR-<ID>.md
 
-Phase 2 — Develop
-  ✅ Patterns, Specs, Plan, Code — counts from actual run
+Implementation Tasks:
+  ✅ TASK-001: <description> → completed
+  ✅ TASK-002: <description> → completed
+  ✅ TASK-003: <description> → completed
+  (list all from tasks.yaml → tasks section)
 
-Phase 3 — Quality
-  ✅ Tests, AI Review, Scans, Drift — results from actual run
+Findings (AI Review + Scans):
+  ✅ FIX-001: <desc> [critical/ocr] → fixed
+  ✅ FIX-002: <desc> [major/sonarqube] → fixed
+  ⏭️ FIX-003: <desc> [minor/ocr] → skipped
+  (list all from tasks.yaml → findings section)
 
-Phase 4 — Ship
-  ✅ PR created (if applicable)
+Quality Gates:
+  Tests:          ✅ passing (or ⏭️ --skip-build)
+  Code coverage:  ✅ 85% (or ⏭️ --skip-build)
+  Spec drift:     ✅ none
+  AI review:      ✅ 0 critical/major remaining
+  Scans:          ✅ 0 critical/high remaining (or ⏭️ not configured)
+  BRD coverage:   ✅ all acceptance criteria have tests
+
+Summary:
+  Tasks:     N/N completed
+  Fixed:     X findings
+  Skipped:   Y findings (minor)
+  Branch:    feature/story-<ID>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ Ready for PR. Run: /pdlc-pr
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
+
+- **Update state**: write `stage: ready_for_pr`, `last_completed: "4.1 - Final report"`
+- Git commit: `pdlc: Phase 4.1 — quality complete, ready for PR`
+- **STOP HERE** — do NOT auto-create PR. User runs `/pdlc-pr` manually.
 
 ---
 
@@ -369,10 +400,11 @@ Runs all phases (1-4) in one repo.
 Same as Orchestration Phase 1 (analyze, BRD/ARD) + Service Phase 2-4, but no multi-repo handoff.
 EDR is generated after indexing (Step 2.2), not in Phase 1.
 
-Two review stops still apply:
+Three stop points:
 1. After BRD + ARD generation → STOP for review
 2. After EDR generation → STOP for review
-3. After both approved → automated Phase 2.3-4
+3. After quality loop → STOP with final report (user runs `/pdlc-pr`)
+After both docs approved → automated Phase 2.3 through 4.1 (final report)
 
 ---
 
@@ -380,13 +412,13 @@ Two review stops still apply:
 
 Triggered by: `/pdlc-ship --hotfix "fix description"` or `/pdlc-ship --hotfix Story #<ID>`
 
-Skips BRD/ARD/EDR entirely. No review stops. Minimal pipeline:
+Skips BRD/ARD/EDR entirely. No doc review stops. Minimal pipeline:
 1. Fetch story from Azure DevOps
 2. Create branch: `git checkout -b hotfix/story-<ID>`
 3. Implement fix directly (reads patterns only, no specs)
 4. Run tests
 5. Quality loop (AI review + scans, 1 iteration only)
-6. Create PR
+6. STOP with final report — user runs `/pdlc-pr`
 
 For one-line bug fixes, config changes, dependency updates.
 
@@ -414,8 +446,8 @@ If stopped at a review point (`phase_1.2_review` or `phase_2.2_review`):
 ## When to STOP (even in automated mode)
 
 - Docs not approved → STOP (review required)
+- Quality loop complete → STOP with final report (user runs `/pdlc-pr`)
 - Tests fail after 2 fix attempts → STOP
-- Blocking gate fails after retry → STOP
 - License violation found → STOP (never auto-fix)
 - Azure DevOps MCP unreachable → STOP
 - Uncommitted changes in working directory → STOP
@@ -439,8 +471,9 @@ Show (with ACTUAL values from this run):
 - NEVER proceed to coding without `docs_approved: true`
 - NEVER skip the quality loop
 - NEVER auto-fix license violations
-- NEVER create PR if any blocking gate fails
+- NEVER auto-create PR — always stop with final report, user runs `/pdlc-pr`
 - ALWAYS save docs per-story in `specs/stories/<story_id>/`
+- ALWAYS track tasks and findings in `specs/stories/<story_id>/tasks.yaml`
 - ALWAYS create a feature branch before making changes
 - ALWAYS commit after each phase (enables rollback)
 - ALWAYS extract patterns from the SERVICE repo, not orchestration

@@ -52,19 +52,27 @@ Before starting, verify:
    ✓ EDR: <key design points from EDR>
    ```
 
-5. **Generate code following the plan** — for each file:
+5. **Load task tracker** — read `specs/stories/<story_id>/tasks.yaml`.
+   - If the file exists, use it to drive implementation order
+   - If it doesn't exist (e.g., user skipped `/pdlc-plan`), follow the plan files in `plans/` directly
+
+6. **Generate code following the plan** — for each task (or file from plan):
    - Follow the exact structure from `.pdlc/patterns.yaml`
    - Match existing naming conventions, namespace patterns
    - Add `@spec:<SPEC_ID>#<hash>` anchors in code comments for traceability
    - Write tests alongside implementation
+   - **After each file is generated**, update `specs/stories/<story_id>/tasks.yaml`:
+     - Set the task's `status` to `"completed"`
+     - Set `completed_at` to the current timestamp
+     - Print: `✅ TASK-00N: <description> → completed`
 
-6. **Add spec anchors** — in each generated file, add a traceability comment:
+7. **Add spec anchors** — in each generated file, add a traceability comment:
    ```csharp
    // @spec:EDR-<STORY_ID>
    ```
    This allows drift detection later by searching for `@spec:` anchors in code and verifying referenced docs in `specs/stories/` exist.
 
-7. **Post-implementation validation**:
+8. **Post-implementation validation**:
 
    a. Run tests:
    ```bash
@@ -75,24 +83,29 @@ Before starting, verify:
 
    c. If violations found, fix before proceeding.
 
-8. **Generate code documentation** alongside implementation:
+9. **Generate code documentation** alongside implementation:
    - XML doc comments on all public classes and methods
    - Update `docs/API-REFERENCE.md` if new endpoints added
    - Update `docs/DATA-MODELS.md` if new entities added
 
-9. Show summary:
-   ```
-   Implementation Complete
-   ━━━━━━━━━━━━━━━━━━━━━━
-   Files created: 5
-   Files modified: 2
-   Tests: 8 (all passing)
-   Spec anchors: N (@spec:EDR-<STORY_ID>)
-   Guardrail violations: 0
-   Docs updated: API-REFERENCE.md, DATA-MODELS.md
-   ```
+10. Show summary (include task progress):
+    ```
+    Implementation Complete
+    ━━━━━━━━━━━━━━━━━━━━━━
+    Tasks: 8/8 completed
+      ✅ TASK-001: Create UserController → completed
+      ✅ TASK-002: Add UserService → completed
+      ✅ TASK-003: Unit tests for UserService → completed
+      ... (all tasks from tasks.yaml)
+    Files created: 5
+    Files modified: 2
+    Tests: 8 (all passing)
+    Spec anchors: N (@spec:EDR-<STORY_ID>)
+    Guardrail violations: 0
+    Docs updated: API-REFERENCE.md, DATA-MODELS.md
+    ```
 
-10. Next steps:
+11. Next steps:
     ```
     Next:
       /pdlc-test       → generate test cases from BRD criteria

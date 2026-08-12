@@ -107,11 +107,7 @@ The first command you run for any user story. Analyzes impact, lets you select s
     - path: `PDLC/<STORY_ID>/<DOC_TYPE>`
     - content: exported markdown
 
-12. **Git commit**:
-    ```bash
-    git add specs/ .pdlc/
-    git commit -m "pdlc: design docs generated for story #<STORY_ID>"
-    ```
+12. **Do NOT commit** — all commits happen at `/pdlc-pr`. Just save the files locally.
 
 13. **Print next steps**:
 
