@@ -17,6 +17,8 @@ The first command you run for any user story. Analyzes impact, lets you select s
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Analyze the story, generate docs, and save files directly. The only place to pause is the service selection prompt in microservices mode (step 5).
+
 1. **Get story input** — use EXACTLY what the user typed. If a work item ID is given, fetch details from Azure DevOps MCP.
 
 2. **Create feature branch** (if not already on one):

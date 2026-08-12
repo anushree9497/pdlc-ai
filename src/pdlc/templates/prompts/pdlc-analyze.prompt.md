@@ -9,6 +9,8 @@ Analyze a user story to identify which microservices need changes and start a st
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read the registry, analyze the story, and show results directly.
+
 1. Read the **service registry** from `.pdlc/service-registry.yaml`.
    If missing, tell the user: "Run `pdlc discover --auto` first to register your services."
 
@@ -30,9 +32,10 @@ Analyze a user story to identify which microservices need changes and start a st
    - Create `specs/stories/<story_id>/` folder
    - This creates the feature structure in `specs/` with a unique feature ID.
 
-6. Ask: "Create sub-tasks in Azure DevOps for each affected service?"
+6. Show the analysis results and suggest next step:
+   "Run `/pdlc-design` to generate BRD/ARD, or `/pdlc-tasks` to create sub-tasks."
 
-7. If yes, use the **Azure DevOps MCP** tool `wit_work_item_write` with action `add_child` to create sub-tasks under the parent story for each affected service.
+7. If user asks, use the **Azure DevOps MCP** tool `wit_work_item_write` with action `add_child` to create sub-tasks under the parent story for each affected service.
 
 8. Recommend next: "Run `/pdlc-design` to generate BRD/ARD/EDR, then open the primary service and run `/pdlc-specify`."
 

@@ -17,6 +17,8 @@ Mark story-level BRD/ARD/EDR as reviewed and approved. This unlocks the automate
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Approve the docs, update state, and commit directly.
+
 1. **Detect story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml` or ask the user.
 
 2. **Find story docs** — look in `specs/stories/<story_id>/`:

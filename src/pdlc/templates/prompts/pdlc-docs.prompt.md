@@ -9,18 +9,20 @@ Generate documentation for .NET microservices so new developers can understand t
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read the code, generate all docs, and save the files. Do NOT ask "should I analyze this?" or "should I create this file?" — just do it all in one go.
+
 1. Check for existing spec documents in `specs/`. If they exist, use them as the foundation:
    - Copy docs from `specs/stories/<story_id>/` to `docs/`
    - The exported `docs/` will include traceability from specs to code via `@spec:ID#hash` anchors.
 
-2. Analyze the current repo:
+2. Analyze the current repo (read ALL of these without asking):
    - Read `*.csproj` for project structure and dependencies
    - Read `Program.cs` / `Startup.cs` for DI and middleware
    - Read Controllers for API endpoints
    - Read Models/DTOs for data structures
    - Read Services/Repositories for business logic
 
-3. Generate these files:
+3. Generate ALL of these files (do not ask which ones — generate all):
 
    **docs/SERVICE-OVERVIEW.md** — Purpose, tech stack, how it fits in the architecture, key decisions.
 
@@ -34,7 +36,7 @@ Generate documentation for .NET microservices so new developers can understand t
 
 4. Save to `docs/` folder.
 
-5. Optionally publish to Azure DevOps Wiki using the **Azure DevOps MCP** tool `wiki_upsert_page`:
+5. Publish to Azure DevOps Wiki if the MCP tool is available (do not ask — just try it):
    - path: `Services/<service-name>/<DOC_NAME>`
    - content: the generated markdown
 

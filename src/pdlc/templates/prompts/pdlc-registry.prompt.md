@@ -9,6 +9,8 @@ Display and manage the microservices service registry.
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read the registry and show results directly.
+
 1. Read `.pdlc/service-registry.yaml`.
 
 2. For each service, show:

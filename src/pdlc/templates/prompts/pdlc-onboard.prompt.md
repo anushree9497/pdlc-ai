@@ -9,6 +9,8 @@ Create a practical onboarding guide for developers new to this service.
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read the code and generate the file directly.
+
 1. Read the codebase and generate `docs/ONBOARDING.md`:
 
    ```markdown

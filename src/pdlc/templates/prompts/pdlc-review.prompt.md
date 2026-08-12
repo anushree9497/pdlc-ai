@@ -9,6 +9,8 @@ Run Open Code Review to get line-level findings, then fix them before PR.
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Run the review, show findings, and apply fixes directly.
+
 1. **Run AI code review** on the current diff — execute this in the terminal:
    ```bash
    ocr review
@@ -53,23 +55,19 @@ Run Open Code Review to get line-level findings, then fix them before PR.
    Total: 4 findings (1 critical, 2 major, 1 minor)
    ```
 
-4. **Ask user**: "Fix all findings? Or review individually?"
-   - **Fix all**: Apply all fixes, following `.pdlc/patterns.yaml`
-   - **Review individually**: Show each finding, ask accept/skip
-
-5. **Apply fixes** — for each accepted finding:
+4. **Apply fixes** — fix all Critical + Major findings directly (do NOT ask):
    - Edit the code directly
    - Follow existing patterns from `.pdlc/patterns.yaml`
    - Read `specs/stories/<story_id>/EDR-*.md` to ensure fixes don't violate design (get story ID from `specs/stories/<story_id>/pipeline-state.yaml`)
    - Do NOT change business logic — only fix the flagged issue
 
-6. **Re-review** after fixing:
+5. **Re-review** after fixing:
    ```bash
    ocr review
    ```
    If new findings from fixes → fix those too (max 3 iterations).
 
-7. **Report**:
+6. **Report**:
    ```
    AI Review Complete
    ━━━━━━━━━━━━━━━━━━
@@ -79,7 +77,7 @@ Run Open Code Review to get line-level findings, then fix them before PR.
    Iterations: 2
    ```
 
-8. Next: "Run `/pdlc-loop` for SonarQube/BlackDuck scans, or `/pdlc-pr` if ready."
+7. Next: "Run `/pdlc-loop` for SonarQube/BlackDuck scans, or `/pdlc-pr` if ready."
 
 ## Context Files
 - `.pdlc/patterns.yaml` — coding patterns (fixes must follow these)
