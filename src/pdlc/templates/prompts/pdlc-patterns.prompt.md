@@ -9,6 +9,8 @@ Extract and document patterns from the codebase that all new code must follow.
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Extract patterns and save the file directly.
+
 1. Use the **pdlc-rag MCP** tool `get_coding_patterns` to extract patterns from the indexed code.
 
 2. The tool searches for: DI registration, controller conventions, repository pattern, CQRS, error handling, validation, testing patterns.

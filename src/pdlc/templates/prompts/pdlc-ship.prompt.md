@@ -7,6 +7,8 @@ description: "PDLC pipeline. Doc generation stops for review. After /pdlc-approv
 
 **CRITICAL**: All `<USER_STORY_ID>`, `<SERVICE_NAME>`, and `<TASK_ID>` placeholders below must be replaced with ACTUAL values from the user's input. NEVER use example/placeholder values as real data.
 
+**IMPORTANT**: Execute all steps without asking for confirmation. The only pause point is after Phase 1 (doc review). After approval, Phases 2-4 run fully automatically.
+
 Two-phase pipeline:
 1. **Phase 1 (AI-assisted, human-reviewed)**: Generate BRD/ARD/EDR → STOP for review → user approves
 2. **Phase 2-4 (fully automated)**: Specify → Plan → Implement → Test → Quality → PR

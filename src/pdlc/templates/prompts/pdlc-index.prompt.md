@@ -9,6 +9,8 @@ Index repository code into ChromaDB for RAG context retrieval.
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Index the code and show results directly.
+
 1. Use the **pdlc-rag MCP** tool `index_repository` to index the current repo.
    - Pass `repo_dir` as the current directory
    - Pass `reindex: true` to rebuild from scratch if needed

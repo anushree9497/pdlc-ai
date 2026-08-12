@@ -9,7 +9,9 @@ Run AI code review, SonarQube/BlackDuck scans, and spec drift check in a loop. F
 
 ## Instructions
 
-1. Ask (or use defaults):
+**IMPORTANT**: Execute all steps without asking for confirmation. Run reviews, scans, and fixes automatically. Do NOT ask "should I fix this?" — fix all Critical + Major findings directly.
+
+1. Use these defaults (do NOT ask):
    - Max iterations: **3**
    - Scans: SonarQube + BlackDuck (both)
    - AI Review: Open Code Review

@@ -29,6 +29,8 @@ Before starting, verify:
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read context, create the plan, and save it directly.
+
 1. **Load design context**:
    - Read the story docs from `specs/stories/<story_id>/` directly.
    - Extract acceptance criteria from BRD, constraints from ARD, design from EDR.
@@ -53,7 +55,7 @@ Before starting, verify:
 
    If a planned change **contradicts** a guardrail:
    - **STOP** and flag it: "⚠️ GUARDRAIL VIOLATION: Plan proposes <X> but ARD-<STORY_ID> requires <Y>."
-   - Ask user to resolve before continuing.
+   - STOP and show the violation. Do not continue until user resolves it.
 
 5. **Technical plan sections**:
    - Files to create/modify (with exact paths)

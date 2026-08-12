@@ -9,6 +9,8 @@ Run SonarQube and BlackDuck scans on the current project.
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Run scans and show results directly.
+
 1. Use the **pdlc-scans MCP** tool `scan_all` to run both scans at once.
    Or use `sonarqube_scan` and `blackduck_scan` individually.
 

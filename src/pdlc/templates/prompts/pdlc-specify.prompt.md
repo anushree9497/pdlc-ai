@@ -36,6 +36,8 @@ Before starting, check if design documents exist:
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read docs, extract requirements, and save specs directly.
+
 1. **Load design context**:
    - Read the story docs from `specs/stories/<story_id>/` directly.
    - Extract acceptance criteria from BRD, constraints from ARD, design from EDR.

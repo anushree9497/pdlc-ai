@@ -9,6 +9,8 @@ Run deterministic drift and lint gates to catch mismatches between spec document
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Run checks and show results directly.
+
 1. **Check spec quality** — verify spec files for completeness:
    - Has acceptance criteria
    - Has status field

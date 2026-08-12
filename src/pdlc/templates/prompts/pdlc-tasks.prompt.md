@@ -9,7 +9,9 @@ Create sub-tasks in Azure DevOps and set up each service repo with PDLC.
 
 ## Instructions
 
-1. Ask for the **Azure DevOps Work Item ID** (parent user story) if not provided.
+**IMPORTANT**: Execute all steps without asking for confirmation. Create tasks and set up services directly.
+
+1. Get the **Azure DevOps Work Item ID** (parent user story) from user input or `specs/stories/<story_id>/pipeline-state.yaml`.
 
 2. Use the **Azure DevOps MCP** tool `wit_work_item` with action `get` to fetch the story details.
 

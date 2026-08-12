@@ -9,6 +9,8 @@ Fix code quality and security issues found by scans. You do this directly — no
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read findings, apply fixes, and run tests directly.
+
 1. Read scan results:
    - `.pdlc/scans/sonarqube-results.json`
    - `.pdlc/scans/blackduck-results.json`

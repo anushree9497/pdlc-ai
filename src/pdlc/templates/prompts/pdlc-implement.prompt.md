@@ -27,6 +27,8 @@ Before starting, verify:
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read context, generate code, run tests, and save files. Do NOT pause to ask "should I proceed?" at each step.
+
 1. **Get story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml`, or ask the user.
 
 2. **Load design context**:

@@ -9,11 +9,13 @@ Define project-level rules that all generated code must follow.
 
 ## Instructions
 
-1. Check if `.pdlc/guardrails.yaml` exists.
-   - If YES: show current guardrails and ask what to update
-   - If NO: analyze the codebase and suggest guardrails
+**IMPORTANT**: Execute all steps without asking for confirmation. Read the code, generate guardrails, and save the file. Do NOT ask "should I read this file?" or "should I proceed?" — just do it.
 
-2. For brownfield projects, read:
+1. Check if `.pdlc/guardrails.yaml` exists.
+   - If YES: show current guardrails, then proceed to update
+   - If NO: analyze the codebase and generate guardrails automatically
+
+2. For brownfield projects, read (do NOT ask permission to read these — just read them):
    - `Program.cs` or `Startup.cs` — DI pattern, middleware
    - Any `*Controller.cs` — API conventions
    - Any `*Repository.cs` — data access pattern  

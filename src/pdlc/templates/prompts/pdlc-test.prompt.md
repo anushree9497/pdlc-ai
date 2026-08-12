@@ -34,6 +34,8 @@ Before starting, check what test sources are available:
 
 ## Instructions
 
+**IMPORTANT**: Execute all steps without asking for confirmation. Read sources, generate tests, run them, and report results. Do NOT ask "should I generate these tests?" — just do it.
+
 1. **Read test sources** (MANDATORY if available):
    - `specs/stories/<story_id>/BRD-*.md` — acceptance criteria → each becomes at least one test
    - `specs/stories/<story_id>/EDR-*.md` — edge cases, error handling, security → additional tests
@@ -67,9 +69,7 @@ Before starting, check what test sources are available:
    Total: N tests (X integration, Y unit)
    ```
 
-4. Ask: **"Generate these tests?"**
-
-5. **Generate test files** following existing patterns:
+4. **Generate test files** following existing patterns (proceed directly after showing the plan):
 
    **Unit tests** — for each service/repository method:
    ```
@@ -91,7 +91,7 @@ Before starting, check what test sources are available:
    - Follows Arrange-Act-Assert pattern
    - Uses the mocking library from patterns
 
-6. **Add spec anchors** for traceability:
+5. **Add spec anchors** for traceability:
    ```csharp
    // @spec:BRD-<STORY_ID>#A1
    [Fact]
@@ -103,20 +103,20 @@ Before starting, check what test sources are available:
    }
    ```
 
-7. **Run the tests with code coverage**:
+6. **Run the tests with code coverage**:
    ```bash
    dotnet test --collect:"XPlat Code Coverage" --verbosity normal
    ```
    This generates a `coverage.cobertura.xml` file in the test results folder.
 
-8. **Parse code coverage** — read the generated `coverage.cobertura.xml`:
+7. **Parse code coverage** — read the generated `coverage.cobertura.xml`:
    - Find it in `TestResults/*/coverage.cobertura.xml`
    - Extract the `line-rate` attribute from the root `<coverage>` element
    - Convert to percentage: `line-rate * 100`
    - Read `.pdlc/guardrails.yaml` for `testing.min_coverage` (default: 80%)
    - If coverage < threshold → WARN (not blocking at test stage, but will block at PR)
 
-9. **Report results**:
+8. **Report results**:
    ```
    Test Generation Complete
    ━━━━━━━━━━━━━━━━━━━━━━━━
@@ -135,7 +135,7 @@ Before starting, check what test sources are available:
    Consider adding more tests to reach 80% coverage.
    ```
 
-10. Next: "Run `/pdlc-loop` for scan-fix cycle, then `/pdlc-pr` to create PR."
+9. Next: "Run `/pdlc-loop` for scan-fix cycle, then `/pdlc-pr` to create PR."
 
 ## Context Files (MANDATORY)
 - `specs/stories/<story_id>/BRD-*.md` — acceptance criteria

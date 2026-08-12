@@ -9,6 +9,8 @@ Run all quality gates, then create a pull request. BLOCKS if any gate fails.
 
 ## Instructions
 
+**IMPORTANT**: Execute all gates without asking for confirmation. Run each gate, collect results, and only stop if a blocking gate fails.
+
 1. **Run ALL gates before creating PR**:
 
    a. **Tests gate**:
