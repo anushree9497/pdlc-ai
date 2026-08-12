@@ -1,51 +1,26 @@
 ---
 mode: agent
-description: "Auto-fix SonarQube and BlackDuck findings. No Python needed — YOU fix the code directly."
+description: "Auto-fix SonarQube and BlackDuck findings from scan results."
 ---
 
-# Scan Finding Auto-Fixer
+# Scan Finding Fixer
 
-Fix code quality and security issues found by scans. You do this directly — no helper scripts needed.
+Execute all steps without asking for confirmation.
 
-## Instructions
+## Steps
 
-**IMPORTANT**: Execute all steps without asking for confirmation. Read findings, apply fixes, and run tests directly.
+1. **Read scan results**: `.pdlc/scans/sonarqube-results.json` and `.pdlc/scans/blackduck-results.json`.
 
-1. Read scan results:
-   - `.pdlc/scans/sonarqube-results.json`
-   - `.pdlc/scans/blackduck-results.json`
+2. **Categorize**: Group by severity (Critical, Major, Minor). Show summary table.
 
-2. Prioritize: Critical > High > Major > Medium > Minor.
+3. **Fix Critical + Major**:
+   - Follow `.pdlc/patterns.yaml` patterns
+   - SonarQube: code smells, bugs, vulnerabilities → edit code
+   - BlackDuck CVEs → update NuGet package versions in `.csproj`
+   - Never auto-fix license violations — flag only
 
-3. For each finding, apply the fix directly:
+4. **Run tests** after each fix: `dotnet test --no-build`. Revert if broken.
 
-   **SonarQube fixes (you edit the code):**
-   - **Code smell** → Refactor (rename, extract methods, remove duplication)
-   - **Bug** → Fix the logic error
-   - **Vulnerability** → Apply secure coding (parameterized queries, input validation)
-   - **Security hotspot** → Review and mitigate
+5. **Report**: Show fixed count, skipped count, remaining issues.
 
-   **BlackDuck fixes (you edit .csproj):**
-   - **Vulnerable dependency** → Update NuGet package version in .csproj
-   - **License violation** → Flag for manual review (DO NOT auto-fix)
-
-4. Rules:
-   - NEVER change business logic while fixing
-   - NEVER remove security controls
-   - Preserve existing .NET patterns (async/await, DI, etc.)
-   - License violations: flag only, never auto-fix
-   - Add inline comment ONLY for security fixes explaining the mitigation
-
-5. After fixing, show summary:
-
-   | Finding | File | Fix Applied |
-   |---------|------|-------------|
-   | SQL Injection | UserRepo.cs | Parameterized query |
-   | Unused variable | AuthService.cs | Removed |
-   | CVE-2023-XXXX | Api.csproj | Updated log4net to 2.0.16 |
-
-6. Suggest: "Run `/pdlc-scan` to verify, or `/pdlc-loop` for automated cycle."
-
-## Context Files
-- `.pdlc/scans/sonarqube-results.json`
-- `.pdlc/scans/blackduck-results.json`
+6. **Next**: "Run `/pdlc-loop` to re-scan, or `/pdlc-pr` if clean."

@@ -1,83 +1,24 @@
 ---
 mode: agent
-description: "Define or update project-level coding guardrails and rules"
+description: "Generate coding guardrails from existing codebase patterns."
 ---
 
-# Coding Guardrails Setup
+# PDLC Guardrails
 
-Define project-level rules that all generated code must follow.
+Execute all steps without asking for confirmation.
 
-## Instructions
+## Steps
 
-**IMPORTANT**: Execute all steps without asking for confirmation. Read the code, generate guardrails, and save the file. Do NOT ask "should I read this file?" or "should I proceed?" — just do it.
+1. **Check** `.pdlc/guardrails.yaml` — if exists, show current and update. If not, generate from code.
 
-1. Check if `.pdlc/guardrails.yaml` exists.
-   - If YES: show current guardrails, then proceed to update
-   - If NO: analyze the codebase and generate guardrails automatically
+2. **Read code** (brownfield): `Program.cs`/`Startup.cs`, any `*Controller.cs`, `*Repository.cs`, `*Test*.cs`.
 
-2. For brownfield projects, read (do NOT ask permission to read these — just read them):
-   - `Program.cs` or `Startup.cs` — DI pattern, middleware
-   - Any `*Controller.cs` — API conventions
-   - Any `*Repository.cs` — data access pattern  
-   - Any `*Test*.cs` — test framework and naming
+3. **Generate** `.pdlc/guardrails.yaml` covering: architecture (DI, communication), API (routes, response format), data (ORM, pattern), errors, testing (framework, naming, `min_coverage: 80`), security, naming, custom rules.
 
-3. Generate guardrails covering:
-   - **Architecture**: DI pattern, service boundaries, communication style
-   - **API**: Controller conventions, routing, response format
-   - **Data**: ORM, repository pattern, migrations
-   - **Error Handling**: Exception strategy, response codes
-   - **Testing**: Framework, naming, coverage expectations
-   - **Security**: Auth pattern, input validation, secrets handling
-   - **Naming**: Namespace conventions, file naming, variable naming
+4. **Save** also to `.pdlc/patterns.yaml` for backward compatibility.
 
-4. Save to `.pdlc/guardrails.yaml`:
-   ```yaml
-   architecture:
-     di_pattern: "constructor injection, registered in Program.cs"
-     communication: "REST for sync, Azure Service Bus for async"
-   api:
-     controller_base: "[ApiController]"
-     route_prefix: "/api/v1"
-     response_type: "ActionResult<T>"
-   data:
-     orm: "Entity Framework Core"
-     pattern: "Repository + Unit of Work"
-   errors:
-     strategy: "Global ExceptionMiddleware + Result<T>"
-   testing:
-     framework: "xUnit"
-     mocking: "Moq"
-     naming: "Should_X_When_Y"
-     min_coverage: 80
-   security:
-     auth: "JWT Bearer"
-     validation: "FluentValidation"
-   naming:
-     namespaces: "Company.Service.Layer"
-     files: "PascalCase"
-   custom_rules:
-     - "Never use string concatenation for SQL"
-     - "All endpoints must have authorization"
-     - "No business logic in controllers"
-   ```
-
-5. Also save to `.pdlc/patterns.yaml` for backward compatibility (same content, different key names matching existing pattern format).
-
-6. Print:
-   ```
-   Guardrails saved to .pdlc/guardrails.yaml
-   These will be enforced by /pdlc-plan and /pdlc-implement
-
-   First-time brownfield setup? Also run:
-     /pdlc-docs       → generate code documentation (API reference, data models, etc.)
-     /pdlc-onboard    → generate new developer onboarding guide
-   
-   Ready to start a story:
-     /pdlc-design "user story description"  → analyze + generate BRD + ARD + EDR
-   ```
+5. **Next**: "/pdlc-docs, /pdlc-onboard, or /pdlc-design to start a story."
 
 ## Rules
-- Only suggest guardrails that match EXISTING patterns in the codebase
+- Only suggest guardrails matching EXISTING patterns in the codebase
 - For greenfield, use .NET best practices as defaults
-- User can override any guardrail
-- Custom rules are free-form text — anything the team wants to enforce

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-PDLC: AI-Powered Product Development Lifecycle</title>
+<style>
+  :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text2: #8b949e; --accent: #58a6ff; --green: #3fb950; --yellow: #d29922; --red: #f85149; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin: 28px 0 12px; color: var(--accent); }
+  h3 { font-size: 16px; margin: 16px 0 8px; }
+  p, li { color: var(--text2); font-size: 14px; }
+  .subtitle { color: var(--text2); font-size: 15px; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-size: 13px; transition: all 0.2s; }
+  .tab:hover { border-color: var(--accent); color: var(--text); }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat { text-align: center; padding: 16px 8px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border); }
+  .stat-value { font-size: 28px; font-weight: 700; color: var(--text); }
+  .stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 13px; }
+  th { text-align: left; padding: 8px 12px; border-bottom: 2px solid var(--border); color: var(--text2); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .card-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card-body { font-size: 13px; color: var(--text2); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: rgba(88,166,255,0.15); color: var(--accent); }
+  .callout { padding: 12px 16px; border-radius: 8px; border-left: 3px solid var(--accent); background: rgba(88,166,255,0.08); margin: 12px 0; font-size: 13px; }
+  .callout.success { border-color: var(--green); background: rgba(63,185,80,0.08); }
+  .ok { color: var(--green); } .skip { color: var(--yellow); } .fix { color: var(--red); }
+  code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  .flow-step { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .flow-num { min-width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .flow-num.pause { background: var(--yellow); }
+  .flow-content { flex: 1; }
+  .flow-cmd { font-weight: 600; font-size: 13px; }
+  .flow-desc { font-size: 12px; color: var(--text2); }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } .card-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>AI-PDLC</h1>
+  <p class="subtitle">AI-Powered Product Development Lifecycle for .NET Microservices</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('overview')">Overview</button>
+    <button class="tab" onclick="showTab('microservices')">Microservices</button>
+    <button class="tab" onclick="showTab('standalone')">Independent Project</button>
+    <button class="tab" onclick="showTab('modes')">Automated vs Manual</button>
+    <button class="tab" onclick="showTab('tracking')">Task Tracking</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="overview" class="section active">
+    <div class="stats">
+      <div class="stat"><div class="stat-value">5</div><div class="stat-label">PDLC Phases</div></div>
+      <div class="stat"><div class="stat-value">21</div><div class="stat-label">AI Commands</div></div>
+      <div class="stat"><div class="stat-value">1</div><div class="stat-label">Task File / Story</div></div>
+      <div class="stat"><div class="stat-value" style="color:var(--green)">75%</div><div class="stat-label">Token Reduction</div></div>
+    </div>
+
+    <h2>The 5 Phases</h2>
+    <table>
+      <tr><th>Phase</th><th>What Happens</th><th>Output</th><th>AI Role</th></tr>
+      <tr><td><strong>1. Design</strong></td><td>Analyze story, identify services, generate docs</td><td>BRD, ARD, EDR</td><td>Generates docs from story</td></tr>
+      <tr><td><strong>2. Develop</strong></td><td>Extract patterns, specify, plan, implement</td><td>specs/, plans/, code, tasks.yaml</td><td>Plans tasks, generates code</td></tr>
+      <tr><td><strong>3. Quality</strong></td><td>AI review, scans, spec drift, coverage</td><td>Findings in tasks.yaml</td><td>Finds and fixes issues</td></tr>
+      <tr><td><strong>4. Report</strong></td><td>Final quality report with all gates</td><td>Quality report</td><td>Aggregates results</td></tr>
+      <tr><td><strong>5. Ship</strong></td><td>Developer reviews, creates PR</td><td>Pull Request</td><td>User runs /pdlc-pr</td></tr>
+    </table>
+
+    <h2>Key Differentiators</h2>
+    <div class="card-grid">
+      <div class="card"><div class="card-title"><span class="badge">Spec-Driven</span> Not Vibe Coding</div><div class="card-body">Every line traces to BRD criteria via @spec anchors. No hallucinated features.</div></div>
+      <div class="card"><div class="card-title"><span class="badge">Tracked</span> Task-Level Visibility</div><div class="card-body">Single tasks.yaml per story tracks every task and finding with status.</div></div>
+      <div class="card"><div class="card-title"><span class="badge">Loop</span> Review-Fix-Recheck</div><div class="card-body">OCR + SonarQube + BlackDuck findings logged, fixed, re-verified (max 3 iterations).</div></div>
+      <div class="card"><div class="card-title"><span class="badge">Human</span> Human-in-the-Loop</div><div class="card-body">Docs require approval. PR never auto-created — developer reviews final report first.</div></div>
+    </div>
+
+    <h2>Technology Stack</h2>
+    <table>
+      <tr><th>Component</th><th>Tool</th><th>Required</th></tr>
+      <tr><td>IDE</td><td>Visual Studio + GitHub Copilot</td><td>Yes</td></tr>
+      <tr><td>Boards & Wiki</td><td>Azure DevOps (via MCP)</td><td>Yes</td></tr>
+      <tr><td>AI Code Review</td><td>Open Code Review (OCR)</td><td>Yes (free)</td></tr>
+      <tr><td>Code Quality</td><td>SonarQube</td><td>Optional</td></tr>
+      <tr><td>Security</td><td>BlackDuck</td><td>Optional</td></tr>
+      <tr><td>RAG Indexing</td><td>Ollama + LlamaIndex + ChromaDB</td><td>Optional (free)</td></tr>
+    </table>
+  </div>
+
+  <!-- MICROSERVICES -->
+  <div id="microservices" class="section">
+    <div class="callout">Orchestration repo manages the overall flow. Each service has its own repo, branch, and tasks.yaml.</div>
+
+    <h2>Flow: Microservices with Orchestration</h2>
+    <table>
+      <tr><th>Step</th><th>Where</th><th>Command</th><th>What Happens</th></tr>
+      <tr><td>1</td><td>Orchestration</td><td><code>/pdlc-design</code></td><td>Analyze story, identify services, generate BRD + ARD</td></tr>
+      <tr><td>2</td><td>Orchestration</td><td>Review</td><td>Human reviews BRD and ARD</td></tr>
+      <tr><td>3</td><td>Orchestration</td><td><code>/pdlc-approve</code></td><td>Approve docs, update master</td></tr>
+      <tr><td>4</td><td>Orchestration</td><td><code>/pdlc-tasks</code></td><td>Create Azure DevOps sub-tasks</td></tr>
+      <tr><td>5</td><td>Orchestration</td><td><code>pdlc open-service</code></td><td>Set up each service repo</td></tr>
+      <tr><td>6</td><td>Service</td><td><code>/pdlc-ship --continue</code></td><td>Auto: index, EDR, specify, plan, implement</td></tr>
+      <tr><td>7</td><td>Service</td><td>Review EDR</td><td>Human reviews service-specific EDR</td></tr>
+      <tr><td>8</td><td>Service</td><td><code>/pdlc-approve</code></td><td>Approve EDR</td></tr>
+      <tr><td>9</td><td>Service</td><td><code>/pdlc-ship --continue</code></td><td>Auto: code, test, quality loop, report</td></tr>
+      <tr><td>10</td><td>Service</td><td><code>/pdlc-pr</code></td><td>Developer creates PR</td></tr>
+    </table>
+
+    <h2>What Gets Created</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">Orchestration Repo</div>
+        <div class="card-body">
+          <strong>specs/stories/&lt;id&gt;/</strong><br>
+          BRD, ARD, pipeline-state.yaml<br><br>
+          <strong>specs/</strong><br>
+          BRD-master.md, ARD-master.md<br><br>
+          <strong>.pdlc/</strong><br>
+          service-registry.yaml
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Service Repo (each)</div>
+        <div class="card-body">
+          <strong>specs/stories/&lt;id&gt;/</strong><br>
+          BRD, ARD (copied), EDR (generated here)<br>
+          tasks.yaml, pipeline-state.yaml<br><br>
+          <strong>.pdlc/</strong><br>
+          patterns.yaml, guardrails.yaml
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STANDALONE -->
+  <div id="standalone" class="section">
+    <div class="callout">Single repo. No orchestration handoff. Full pipeline in one place.</div>
+
+    <h2>Setup (one time)</h2>
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><div class="flow-cmd">pdlc init + pdlc setup + pdlc check</div><div class="flow-desc">Initialize PDLC, install tools, verify readiness</div></div></div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><div class="flow-cmd">/pdlc-guardrails</div><div class="flow-desc">Extract coding rules from existing code</div></div></div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><div class="flow-cmd">/pdlc-docs + /pdlc-onboard</div><div class="flow-desc">Generate code documentation + onboarding guide</div></div></div>
+
+    <h2>Per User Story</h2>
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><div class="flow-cmd">/pdlc-design "user story"</div><div class="flow-desc">Analyze story, generate BRD + ARD + EDR, create feature branch</div></div></div>
+    <div class="flow-step"><div class="flow-num pause">!</div><div class="flow-content"><div class="flow-cmd">Review docs</div><div class="flow-desc">Human reviews BRD, ARD, EDR</div></div></div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><div class="flow-cmd">/pdlc-approve</div><div class="flow-desc">Approve docs, update master</div></div></div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><div class="flow-cmd">/pdlc-specify</div><div class="flow-desc">Extract requirements from BRD</div></div></div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><div class="flow-cmd">/pdlc-plan</div><div class="flow-desc">Create plan + tasks.yaml (task tracker)</div></div></div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><div class="flow-cmd">/pdlc-implement</div><div class="flow-desc">Generate code, mark each task completed</div></div></div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><div class="flow-cmd">/pdlc-test</div><div class="flow-desc">Generate tests with coverage check</div></div></div>
+    <div class="flow-step"><div class="flow-num">7</div><div class="flow-content"><div class="flow-cmd">/pdlc-review</div><div class="flow-desc">AI code review, add findings to tasks.yaml, fix each</div></div></div>
+    <div class="flow-step"><div class="flow-num">8</div><div class="flow-content"><div class="flow-cmd">/pdlc-loop</div><div class="flow-desc">Full quality loop (OCR + scans + drift) → final report</div></div></div>
+    <div class="flow-step"><div class="flow-num pause">!</div><div class="flow-content"><div class="flow-cmd">Review final report</div><div class="flow-desc">Human reviews quality gates, task status, findings</div></div></div>
+    <div class="flow-step"><div class="flow-num">9</div><div class="flow-content"><div class="flow-cmd">/pdlc-pr</div><div class="flow-desc">Run gates, create PR</div></div></div>
+
+    <h2>Useful Flags</h2>
+    <table>
+      <tr><th>Flag</th><th>Use When</th><th>Effect</th></tr>
+      <tr><td><code>--skip-build</code></td><td>Build not working yet</td><td>Skips dotnet build/test</td></tr>
+      <tr><td><code>--skip-tests</code></td><td>Skip test execution only</td><td>Build runs, tests don't</td></tr>
+      <tr><td><code>--skip-scans</code></td><td>No SonarQube/BlackDuck</td><td>Skips scan step</td></tr>
+      <tr><td><code>--hotfix</code></td><td>Small bug fix</td><td>Skips all docs</td></tr>
+    </table>
+  </div>
+
+  <!-- MODES -->
+  <div id="modes" class="section">
+    <h2>Two Modes of Operation</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title"><span class="badge">Automated</span> /pdlc-ship</div>
+        <div class="card-body">
+          <p>User provides story. Pipeline runs end-to-end with mandatory pauses.</p>
+          <h3>Stop Points</h3>
+          <table>
+            <tr><th>When</th><th>Resume</th></tr>
+            <tr><td>After BRD + ARD</td><td>/pdlc-approve → /pdlc-ship --continue</td></tr>
+            <tr><td>After EDR</td><td>/pdlc-approve → /pdlc-ship --continue</td></tr>
+            <tr><td>After quality loop</td><td>/pdlc-pr (manual)</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="badge">Manual</span> Step-by-Step</div>
+        <div class="card-body">
+          <p>Developer runs each command. Each suggests next step.</p>
+          <h3>Sequence</h3>
+          <table>
+            <tr><th>#</th><th>Command</th><th>Next</th></tr>
+            <tr><td>1</td><td>/pdlc-design</td><td>/pdlc-approve</td></tr>
+            <tr><td>2</td><td>/pdlc-approve</td><td>/pdlc-specify</td></tr>
+            <tr><td>3</td><td>/pdlc-specify</td><td>/pdlc-plan</td></tr>
+            <tr><td>4</td><td>/pdlc-plan</td><td>/pdlc-implement</td></tr>
+            <tr><td>5</td><td>/pdlc-implement</td><td>/pdlc-test</td></tr>
+            <tr><td>6</td><td>/pdlc-test</td><td>/pdlc-review</td></tr>
+            <tr><td>7</td><td>/pdlc-review</td><td>/pdlc-loop</td></tr>
+            <tr><td>8</td><td>/pdlc-loop</td><td>/pdlc-pr</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2>Comparison</h2>
+    <table>
+      <tr><th>Aspect</th><th>Automated</th><th>Manual</th></tr>
+      <tr><td>Speed</td><td>Fastest — one command</td><td>Developer controls pace</td></tr>
+      <tr><td>Control</td><td>AI decides, human reviews at stops</td><td>Full control each step</td></tr>
+      <tr><td>Doc Review</td><td>Mandatory pause</td><td>Same — review before approve</td></tr>
+      <tr><td>PR Creation</td><td>Stops with report</td><td>Same — /pdlc-pr manual</td></tr>
+      <tr><td>Task Tracking</td><td>Automatic via tasks.yaml</td><td>Same — updated per command</td></tr>
+      <tr><td>Best For</td><td>Standard stories</td><td>Complex stories, learning</td></tr>
+    </table>
+
+    <div class="callout success">Both modes produce identical output: approved docs, tracked tasks, quality-verified code, and a final report.</div>
+  </div>
+
+  <!-- TRACKING -->
+  <div id="tracking" class="section">
+    <h2>tasks.yaml — Single Tracker Per Story</h2>
+    <p>Located at <code>specs/stories/&lt;id&gt;/tasks.yaml</code>. One file tracks everything.</p>
+
+    <h3>Implementation Tasks (from /pdlc-plan)</h3>
+    <table>
+      <tr><th>ID</th><th>Type</th><th>Description</th><th>Source</th><th>Status</th></tr>
+      <tr><td>TASK-001</td><td>implement</td><td>Create UserController</td><td>EDR S3.1</td><td class="ok">completed</td></tr>
+      <tr><td>TASK-002</td><td>implement</td><td>Add UserService</td><td>EDR S3.2</td><td class="ok">completed</td></tr>
+      <tr><td>TASK-003</td><td>test</td><td>Unit tests for UserService</td><td>BRD AC-1</td><td class="ok">completed</td></tr>
+      <tr><td>TASK-004</td><td>config</td><td>Register DI in Program.cs</td><td>EDR S4</td><td class="ok">completed</td></tr>
+    </table>
+
+    <h3>Findings (from /pdlc-review + /pdlc-loop)</h3>
+    <table>
+      <tr><th>ID</th><th>Source</th><th>Severity</th><th>Description</th><th>Status</th></tr>
+      <tr><td>FIX-001</td><td>OCR</td><td class="fix">critical</td><td>SQL injection in UserController:45</td><td class="ok">fixed</td></tr>
+      <tr><td>FIX-002</td><td>OCR</td><td class="skip">major</td><td>Missing CancellationToken</td><td class="ok">fixed</td></tr>
+      <tr><td>FIX-003</td><td>SonarQube</td><td class="skip">major</td><td>Method too long (89 lines)</td><td class="ok">fixed</td></tr>
+      <tr><td>FIX-004</td><td>BlackDuck</td><td class="fix">critical</td><td>CVE in Newtonsoft.Json 12.0.1</td><td class="ok">fixed</td></tr>
+      <tr><td>FIX-005</td><td>OCR</td><td>minor</td><td>Magic number</td><td class="skip">skipped</td></tr>
+    </table>
+
+    <h2>Final Report (from /pdlc-loop)</h2>
+    <div class="card">
+      <div class="card-body" style="font-family: monospace; font-size: 13px; white-space: pre; line-height: 1.8;">AI-PDLC Pipeline Complete — Story #12345
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Implementation Tasks:   <span class="ok">4/4 completed</span>
+Findings fixed:         <span class="ok">4</span>
+Findings skipped:       <span class="skip">1 (minor)</span>
+
+Quality Gates:
+  Tests:        <span class="ok">OK — 12 passing</span>
+  Coverage:     <span class="ok">OK — 85%</span>
+  Spec drift:   <span class="ok">OK — none</span>
+  AI review:    <span class="ok">OK — 0 critical/major</span>
+  Scans:        <span class="ok">OK — 0 critical/high</span>
+  BRD coverage: <span class="ok">OK — all criteria covered</span>
+
+<span class="ok">Ready for PR. Run: /pdlc-pr</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

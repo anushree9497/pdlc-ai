@@ -1,35 +1,13 @@
 ---
 mode: agent
-description: "Index the repository code into ChromaDB for smart context retrieval (token optimization)."
+description: "Index codebase for RAG-powered context retrieval."
 ---
 
-# Code Indexer
+# PDLC Index
 
-Index repository code into ChromaDB for RAG context retrieval.
+Execute all steps without asking for confirmation.
 
-## Instructions
-
-**IMPORTANT**: Execute all steps without asking for confirmation. Index the code and show results directly.
-
-1. Use the **pdlc-rag MCP** tool `index_repository` to index the current repo.
-   - Pass `repo_dir` as the current directory
-   - Pass `reindex: true` to rebuild from scratch if needed
-
-2. The tool will:
-   - Scan .cs, .csproj, .json, .yaml, .razor files
-   - Skip bin/, obj/, node_modules/, .git/
-   - Use language-aware code splitting for C#
-   - Generate embeddings via Ollama (local + free)
-   - Store in ChromaDB at `.pdlc/index/`
-
-3. Show the result to the user.
-
-4. Tell user: "Index complete. Use `/pdlc-patterns` to extract coding patterns, or context will be used automatically during `/pdlc-implement`."
-
-## When to Use
-- After cloning a new service repo
-- After major code changes
-- When `/pdlc-implement` gives generic results (needs better context)
-
-## Why
-Sends only relevant code snippets to Copilot instead of the entire repo. Reduces token usage by 95%+.
+1. Call pdlc-rag MCP `index_repository` to index all `.cs`, `.csproj`, `.json`, `.yaml` files.
+2. If MCP not available → "Run `pdlc setup` first to install Ollama and configure RAG."
+3. Show indexed file count and embedding stats.
+4. Re-run after major code changes to keep the index fresh.

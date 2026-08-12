@@ -1,30 +1,12 @@
 ---
 mode: agent
-description: "Show or update the service registry — all microservices, APIs, patterns, dependencies."
+description: "Show or manage the service registry."
 ---
 
-# Service Registry
+# PDLC Registry
 
-Display and manage the microservices service registry.
+Execute all steps without asking for confirmation.
 
-## Instructions
-
-**IMPORTANT**: Execute all steps without asking for confirmation. Read the registry and show results directly.
-
-1. Read `.pdlc/service-registry.yaml`.
-
-2. For each service, show:
-   - **Name** and description
-   - **Tech stack** (e.g., dotnet-8, dotnet-9)
-   - **APIs exposed** (endpoints)
-   - **APIs consumed** (dependencies on other services)
-   - **Coding patterns** (CQRS, Repository, etc.)
-   - **Database**
-
-3. If registry is empty or missing:
-   "No services registered. Run `pdlc discover --auto` to scan Azure DevOps repos."
-
-4. If user asks to add/update a service, modify `.pdlc/service-registry.yaml` directly.
-
-## Context Files
-- `.pdlc/service-registry.yaml`
+1. Read `.pdlc/service-registry.yaml`. If missing → "Run `pdlc discover --auto` to detect services."
+2. Show all registered services: name, repo URL, local path, status.
+3. If user provides a service to add/remove, update the registry file.

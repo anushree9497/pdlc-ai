@@ -12,8 +12,11 @@ pip install -e ".[rag]"      # with RAG
 # or
 pip install -e .              # without RAG
 
-# 3. Install optional tools
+# 3. Install tools
 pdlc setup                    # installs Open Code Review, Ollama model
+
+# 4. Verify setup
+pdlc check                    # checks all tools, config, readiness
 
 # Windows: if 'pdlc' not recognized, use 'python -m pdlc' everywhere
 ```
@@ -41,18 +44,23 @@ git commit -m "Add AI-PDLC setup"
 Open project in Visual Studio → Copilot Chat (Agent mode) → type `/`
 
 ```
-Step 1:  /pdlc-guardrails                          ← define coding rules (brownfield)
-Step 2:  /pdlc-design "Your user story description"   ← analyze impact + generate BRD + ARD + EDR
+Setup:   /pdlc-guardrails                          ← define coding rules (brownfield)
+         /pdlc-docs                                ← generate code documentation
+         /pdlc-index                               ← index code for RAG (optional)
+
+Step 1:  /pdlc-design "Your user story description" ← generate BRD + ARD + EDR
          Review specs/stories/<id>/BRD-*.md, ARD-*.md, EDR-*.md
-Step 3:  /pdlc-approve                              ← approve docs after review
-Step 4:  /pdlc-specify                              ← define requirements from BRD
-Step 5:  /pdlc-plan                                 ← technical plan with guardrails
-Step 6:  /pdlc-implement                            ← generate code
-Step 7:  /pdlc-test                                 ← generate tests from BRD criteria
-Step 8:  /pdlc-review                               ← AI code review
-Step 9:  /pdlc-loop                                 ← scan-fix loop (SonarQube + BlackDuck)
-Step 10: /pdlc-pr                                   ← create PR (checks all gates)
+Step 2:  /pdlc-approve                              ← approve docs after review
+Step 3:  /pdlc-specify                              ← define requirements from BRD
+Step 4:  /pdlc-plan                                 ← plan + tasks.yaml (task tracker)
+Step 5:  /pdlc-implement                            ← generate code, mark tasks done
+Step 6:  /pdlc-test                                 ← generate tests from BRD criteria
+Step 7:  /pdlc-review                               ← AI review, add findings to tasks.yaml, fix
+Step 8:  /pdlc-loop                                 ← full quality loop → final report
+Step 9:  /pdlc-pr                                   ← create PR (checks all gates)
 ```
+
+Optional flags: `--skip-build`, `--skip-tests`, `--skip-scans`
 
 ## Automated Flow (one command)
 
@@ -62,9 +70,12 @@ Step 10: /pdlc-pr                                   ← create PR (checks all ga
 
 Pipeline runs:
 1. Analyze → Generate BRD + ARD + EDR
-2. **⏸️ STOPS** → review docs → run `/pdlc-approve`
+2. **STOPS** → review docs → run `/pdlc-approve`
 3. Re-run: `/pdlc-ship --continue`
-4. Specify → Plan → Implement → Test → Quality Loop → PR (fully automated)
+4. Specify → Plan → Implement → Test → Quality Loop → **Final Report**
+5. **STOPS** → review report → run `/pdlc-pr`
+
+Add `--skip-build` if project doesn't build yet.
 
 ## Hotfix (skip docs)
 
@@ -226,7 +237,8 @@ my-service/
 │   │   │   ├── BRD-<story-id>.md
 │   │   │   ├── ARD-<story-id>.md
 │   │   │   ├── EDR-<id>-<service>.md
-│   │   │   └── pipeline-state.yaml ← story-level pipeline state (for resume)
+│   │   │   ├── tasks.yaml          ← task + finding tracker
+│   │   │   └── pipeline-state.yaml ← pipeline state (for resume)
 │   │   └── <another-story>/
 │   │       └── ...
 │   ├── BRD-master.md               ← living master (appended on approval)
@@ -248,6 +260,7 @@ my-service/
 | `pdlc init` | Initialize PDLC in a project |
 | `pdlc setup` | Install dependencies (OCR, Ollama) |
 | `pdlc install-commands` | Copy prompt files to .github/prompts/ |
+| `pdlc check` | Verify setup: tools, config, index, readiness |
 | `pdlc configure-scans` | Set SonarQube/BlackDuck credentials |
 | `pdlc discover --auto` | Find repos from Azure DevOps |
 | `pdlc add-service` | Register a microservice |

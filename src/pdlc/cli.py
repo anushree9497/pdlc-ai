@@ -770,8 +770,130 @@ def open_service(
 
 
 @cli.command()
+def check():
+    """Verify PDLC setup: tools, config, indexing, prompts — everything needed to run."""
+    cwd = Path.cwd()
+    checks: list[tuple[str, bool, str]] = []
+
+    # 1. PDLC initialized
+    pdlc_dir = cwd / ".pdlc"
+    if pdlc_dir.exists():
+        checks.append(("PDLC initialized", True, ".pdlc/ found"))
+    else:
+        checks.append(("PDLC initialized", False, "Run: pdlc init --project X --org-url Y"))
+
+    # 2. Prompts installed
+    prompts_dir = cwd / ".github" / "prompts"
+    prompt_count = len(list(prompts_dir.glob("pdlc-*.prompt.md"))) if prompts_dir.exists() else 0
+    if prompt_count >= 20:
+        checks.append(("Prompts installed", True, f"{prompt_count} commands in .github/prompts/"))
+    elif prompt_count > 0:
+        checks.append(("Prompts installed", False, f"Only {prompt_count}/21 — run: pdlc install-commands"))
+    else:
+        checks.append(("Prompts installed", False, "Run: pdlc install-commands"))
+
+    # 3. OCR (Open Code Review)
+    ocr_bin = shutil.which("ocr") or shutil.which("ocr.cmd")
+    if ocr_bin:
+        checks.append(("Open Code Review (OCR)", True, f"Found: {ocr_bin}"))
+    else:
+        checks.append(("Open Code Review (OCR)", False, "Run: npm install -g @alibaba-group/open-code-review"))
+
+    # 4. Ollama
+    ollama_bin = shutil.which("ollama") or shutil.which("ollama.cmd")
+    if ollama_bin:
+        checks.append(("Ollama", True, f"Found: {ollama_bin}"))
+    else:
+        checks.append(("Ollama", False, "Optional — install from ollama.com for RAG indexing"))
+
+    # 5. Guardrails
+    guardrails = cwd / ".pdlc" / "guardrails.yaml"
+    if guardrails.exists():
+        checks.append(("Guardrails", True, ".pdlc/guardrails.yaml exists"))
+    else:
+        checks.append(("Guardrails", False, "Run: /pdlc-guardrails in Copilot Chat"))
+
+    # 6. Patterns
+    patterns = cwd / ".pdlc" / "patterns.yaml"
+    if patterns.exists():
+        checks.append(("Coding patterns", True, ".pdlc/patterns.yaml exists"))
+    else:
+        checks.append(("Coding patterns", False, "Run: /pdlc-patterns or /pdlc-guardrails"))
+
+    # 7. Code docs
+    docs_dir = cwd / "docs"
+    has_docs = docs_dir.exists() and any(docs_dir.glob("*.md"))
+    if has_docs:
+        doc_count = len(list(docs_dir.glob("*.md")))
+        checks.append(("Code documentation", True, f"{doc_count} docs in docs/"))
+    else:
+        checks.append(("Code documentation", False, "Run: /pdlc-docs in Copilot Chat"))
+
+    # 8. RAG index
+    index_dir = cwd / ".pdlc" / "index"
+    if index_dir.exists() and any(index_dir.iterdir()):
+        checks.append(("RAG index", True, "Indexed in .pdlc/index/"))
+    else:
+        checks.append(("RAG index", False, "Optional — run: /pdlc-index in Copilot Chat"))
+
+    # 9. SonarQube/BlackDuck config
+    env_file = cwd / ".env"
+    has_sonar = False
+    if env_file.exists():
+        env_text = env_file.read_text()
+        has_sonar = "SONARQUBE_URL=" in env_text and len([l for l in env_text.splitlines() if l.startswith("SONARQUBE_URL=") and l.split("=", 1)[1].strip()]) > 0
+    if has_sonar:
+        checks.append(("SonarQube configured", True, "URL set in .env"))
+    else:
+        checks.append(("SonarQube configured", False, "Optional — run: pdlc configure-scans"))
+
+    # 10. MCP config
+    mcp_file = cwd / ".mcp.json"
+    if mcp_file.exists():
+        checks.append(("MCP servers (.mcp.json)", True, ".mcp.json exists"))
+    else:
+        checks.append(("MCP servers (.mcp.json)", False, "Run: pdlc init to create"))
+
+    # 11. Service registry (microservices only)
+    registry = cwd / ".pdlc" / "service-registry.yaml"
+    if registry.exists():
+        with open(registry) as f:
+            reg = yaml.safe_load(f) or {}
+        svc_count = len(reg.get("services", []))
+        checks.append(("Service registry", True, f"{svc_count} services registered"))
+
+    # Print results
+    table = Table(title="PDLC Setup Check")
+    table.add_column("Component", style="bold")
+    table.add_column("Status")
+    table.add_column("Details")
+
+    ok_count = 0
+    for name, ok, detail in checks:
+        if ok:
+            table.add_row(name, "[green]OK[/]", detail)
+            ok_count += 1
+        else:
+            table.add_row(name, "[red]MISSING[/]", detail)
+
+    console.print(table)
+
+    required_ok = all(ok for name, ok, _ in checks if name in ("PDLC initialized", "Prompts installed"))
+    console.print(f"\n[bold]{ok_count}/{len(checks)} checks passed[/]")
+
+    if not required_ok:
+        console.print("\n[red]Required items missing. Run the suggested commands above.[/]")
+    elif ok_count == len(checks):
+        console.print("\n[bold green]All checks passed — ready to go![/]")
+        console.print("Start with: /pdlc-design in Copilot Chat")
+    else:
+        console.print("\n[yellow]Core setup OK. Optional items can be set up later.[/]")
+        console.print("Start with: /pdlc-design in Copilot Chat")
+
+
+@cli.command()
 def status():
-    """Show PDLC configuration and status."""
+    """Show PDLC configuration and active pipelines."""
     config = load_config()
 
     cwd = Path.cwd()

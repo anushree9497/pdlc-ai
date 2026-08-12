@@ -1,31 +1,15 @@
 ---
 mode: agent
-description: "Run SonarQube and/or BlackDuck scans using the pdlc-scans MCP server."
+description: "Run SonarQube and BlackDuck scans via MCP."
 ---
 
-# Code Quality & Security Scanner
+# PDLC Scan
 
-Run SonarQube and BlackDuck scans on the current project.
+Execute all steps without asking for confirmation.
 
-## Instructions
+## Steps
 
-**IMPORTANT**: Execute all steps without asking for confirmation. Run scans and show results directly.
-
-1. Use the **pdlc-scans MCP** tool `scan_all` to run both scans at once.
-   Or use `sonarqube_scan` and `blackduck_scan` individually.
-
-2. The MCP tools return JSON results and save them to `.pdlc/scans/`.
-
-3. Present results as a summary:
-
-   **SonarQube:**
-   | Severity | Count | Example |
-   |----------|-------|---------|
-   | Critical | 2 | SQL injection in UserController.cs |
-
-   **BlackDuck:**
-   | Severity | Component | Issue |
-   |----------|-----------|-------|
-   | High | log4net 2.0.8 | CVE-2023-XXXX |
-
-4. Suggest: "Run `/pdlc-fix` to auto-fix, or `/pdlc-loop` for scan-fix-rescan cycle."
+1. Call pdlc-scans MCP `scan_all`. If MCP not registered → "Run `pdlc configure-scans` first."
+2. Save results to `.pdlc/scans/`.
+3. Show findings grouped by severity.
+4. **Next**: "Run `/pdlc-fix` to auto-fix, or `/pdlc-loop` for full quality loop."

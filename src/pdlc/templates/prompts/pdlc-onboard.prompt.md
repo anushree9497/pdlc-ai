@@ -1,47 +1,14 @@
 ---
 mode: agent
-description: "Generate a new-developer onboarding guide. No Python — YOU read the code and create it."
+description: "Generate onboarding guide for new developers."
 ---
 
-# New Developer Onboarding Guide
+# PDLC Onboard
 
-Create a practical onboarding guide for developers new to this service.
+Execute all steps without asking for confirmation.
 
-## Instructions
+## Steps
 
-**IMPORTANT**: Execute all steps without asking for confirmation. Read the code and generate the file directly.
-
-1. Read the codebase and generate `docs/ONBOARDING.md`:
-
-   ```markdown
-   # Onboarding: <service-name>
-
-   ## 1. What This Service Does
-   <2-3 sentence summary>
-
-   ## 2. Local Setup (5 minutes)
-   <step by step: clone, restore, database, run>
-
-   ## 3. Code Structure
-   <folder tree with explanations>
-
-   ## 4. How to Add a Feature
-   <step by step: create controller, service, repository, model, test>
-
-   ## 5. How to Write Tests
-   <example test, how to run>
-
-   ## 6. Coding Rules
-   <patterns to follow, things to avoid>
-
-   ## 7. Useful Links
-   <wiki, boards, CI/CD, contacts>
-   ```
-
-2. Save to `docs/ONBOARDING.md`.
-
-## Rules
-- Target: developer who knows C# but not this project
-- Use actual file paths and class names from the repo
-- Each section under 10 lines
-- Include exact commands to run
+1. **Read**: `README.md`, `Program.cs`/`Startup.cs`, project structure, `.pdlc/guardrails.yaml`.
+2. **Generate** `docs/ONBOARDING.md`: Project overview, setup steps, architecture summary, key patterns, coding conventions, how to run/test, PDLC workflow overview.
+3. **Next**: "Run `/pdlc-design` to start a user story."

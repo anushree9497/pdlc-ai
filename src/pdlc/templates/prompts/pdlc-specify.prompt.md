@@ -1,84 +1,24 @@
 ---
 mode: agent
-description: "Define requirements with BRD/ARD/EDR context compiled in. Replaces /specify for PDLC projects."
+description: "Extract requirements from BRD/ARD/EDR into structured specifications."
 ---
 
-# PDLC-Aware Specification (Feed-Forward)
+# PDLC Specify
 
-Define requirements with full context from BRD, ARD, and EDR documents.
+Execute all steps without asking for confirmation.
 
-## Prerequisites Check
+## Steps
 
-Before starting, check if design documents exist:
+1. **Get story ID** from `specs/stories/*/pipeline-state.yaml` or user input.
 
-1. **Get story ID** — read from `specs/stories/<story_id>/pipeline-state.yaml`, or ask the user.
+2. **Check for BRD** in `specs/stories/<ID>/`:
+   - Found → full feed-forward mode
+   - Not found → warn "No BRD. Run `/pdlc-design` first, or continue with story text only (no traceability)."
 
-2. Look for `specs/stories/<story_id>/BRD-*.md`.
+3. **Load context**: Read BRD (acceptance criteria), ARD (constraints), EDR (design) from `specs/stories/<ID>/`. Also read `.pdlc/patterns.yaml`.
 
-3. If **BRD exists** → proceed to Instructions (full feed-forward mode).
+4. **Extract requirements**: For each BRD acceptance criterion, create a specification referencing the source: "Per BRD-<ID> criterion A3...". Note ARD/EDR constraints.
 
-4. If **NO BRD exists** → ask the user:
+5. **Save** to `specs/`.
 
-   ```
-   No BRD found in specs/stories/<story_id>/. Two options:
-   
-   A) Generate them first (recommended)
-      → Run /pdlc-design to generate BRD/ARD/EDR from the user story.
-      → Then come back to /pdlc-specify.
-   
-   B) Skip documents (brownfield quick-start)
-      → I'll define requirements from the user story directly.
-      → No document traceability. Tests won't map to BRD criteria.
-      → You can generate docs later with /pdlc-design.
-   ```
-
-5. If user picks **B**, proceed to Instructions but skip all steps that reference BRD/ARD. Use the user story as the sole input. Add a warning at the end: "⚠️ Running without BRD/ARD/EDR. Guardrails are limited to coding patterns only."
-
-## Instructions
-
-**IMPORTANT**: Execute all steps without asking for confirmation. Read docs, extract requirements, and save specs directly.
-
-1. **Load design context**:
-   - Read the story docs from `specs/stories/<story_id>/` directly.
-   - Extract acceptance criteria from BRD, constraints from ARD, design from EDR.
-
-   If no task ID, check the current feature status from `specs/stories/<story_id>/pipeline-state.yaml`.
-
-2. **Read additional context**:
-   - `specs/stories/<story_id>/` — BRD, ARD, EDR for this story
-   - `.pdlc/patterns.yaml` — coding patterns/guardrails (if exists)
-   - `.pdlc/service-registry.yaml` — service dependencies
-
-3. **Check for EDR**: If `specs/stories/<story_id>/EDR-*.md` doesn't exist yet, tell the user:
-   ```
-   No EDR found. Run /pdlc-design --doc EDR to generate EDR from this service's code.
-   Or: the pipeline (/pdlc-ship) generates EDR in Phase 2.2.
-   Proceeding with BRD + ARD constraints only.
-   ```
-
-4. **Extract constraints from the documents**:
-   - From **BRD**: acceptance criteria → these become your test cases
-   - From **ARD**: architecture decisions → these constrain your design (e.g., "use event-driven, not REST")
-   - From **EDR** (if exists): technical design → these define exact endpoints, data models, patterns
-
-5. Now run the standard specification flow. For each requirement:
-   - State the requirement
-   - Reference the source document: "Per BRD-<STORY_ID> acceptance criterion A3..."
-   - Note any constraints from ARD/EDR
-
-6. Save specification to `specs/`.
-
-7. Next: "Run `/pdlc-plan` to create a technical plan."
-
-## Context Files (MANDATORY — read ALL before specifying)
-- `specs/stories/<story_id>/` — BRD/ARD/EDR for this story
-- `specs/BRD-master.md` — master BRD (for cross-story context)
-- `.pdlc/patterns.yaml` — coding guardrails
-- `.pdlc/service-registry.yaml` — service info
-- `specs/` — existing specifications
-
-## Rules
-- NEVER specify requirements that contradict the BRD
-- NEVER propose architecture that contradicts the ARD
-- NEVER design differently from the EDR without flagging it
-- Always cite the source document for each requirement
+6. **Next**: "Run `/pdlc-plan`."
