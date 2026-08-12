@@ -5,7 +5,7 @@ description: "AI code review with OCR — add findings to tasks.yaml, fix each, 
 
 # PDLC Review
 
-Execute all steps without asking for confirmation.
+Execute all steps automatically. Do NOT ask for permission to read files, run terminal commands, or make changes. Just do it.
 
 ## Steps
 

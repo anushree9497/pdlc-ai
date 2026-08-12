@@ -5,7 +5,7 @@ description: "Approve BRD/ARD/EDR documents and update pipeline state."
 
 # PDLC Approve
 
-Execute all steps without asking for confirmation. Running this command IS the approval.
+Execute all steps automatically. Do NOT ask for permission to read files, run terminal commands, or make changes. Just do it. Running this command IS the approval.
 
 ## Steps
 

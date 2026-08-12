@@ -5,7 +5,7 @@ description: "Identify which microservices are affected by a user story."
 
 # PDLC Analyze
 
-Execute all steps without asking for confirmation.
+Execute all steps automatically. Do NOT ask for permission to read files, run terminal commands, or make changes. Just do it.
 
 ## Steps
 

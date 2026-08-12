@@ -5,7 +5,7 @@ description: "Automated PDLC pipeline. Docs stop for review. After approval, cod
 
 # PDLC Pipeline
 
-Execute all steps without asking for confirmation. Use ACTUAL values from user input — never use placeholders as real data.
+Execute all steps automatically. Do NOT ask for permission to read files, run terminal commands, or make changes. Just do it. Use ACTUAL values from user input — never use placeholders as real data.
 
 ## Modes
 

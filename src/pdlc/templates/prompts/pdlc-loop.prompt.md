@@ -5,7 +5,7 @@ description: "Full quality loop — OCR + SonarQube + BlackDuck + drift → fix 
 
 # PDLC Quality Loop
 
-Execute all steps without asking for confirmation. Do NOT auto-create PR.
+Execute all steps automatically. Do NOT ask for permission to read files, run terminal commands, or make changes. Just do it. Do NOT auto-create PR.
 
 ## Steps
 

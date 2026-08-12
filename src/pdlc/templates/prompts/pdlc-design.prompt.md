@@ -5,7 +5,7 @@ description: "Analyze user story, identify affected services, generate BRD + ARD
 
 # PDLC Design
 
-Execute all steps without asking for confirmation. Only pause at service selection (microservices mode).
+Execute all steps automatically. Do NOT ask for permission to read files, run terminal commands, or make changes. Just do it. Only pause at service selection (microservices mode).
 
 ## Steps
 

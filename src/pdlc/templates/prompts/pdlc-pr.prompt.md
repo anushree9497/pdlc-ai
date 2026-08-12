@@ -5,7 +5,7 @@ description: "Run final gates and create PR with full traceability."
 
 # PDLC PR
 
-Execute all gates without asking for confirmation. Only stop if a blocking gate fails.
+Execute all gates automatically. Do NOT ask for permission to read files, run terminal commands, or make changes. Just do it. Only stop if a blocking gate fails.
 
 ## Gates (run all)
 
