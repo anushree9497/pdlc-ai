@@ -109,11 +109,7 @@ Mark story-level BRD/ARD/EDR as reviewed and approved. This unlocks the automate
    - path: `PDLC/<STORY_ID>/BRD` (individual)
    - path: `PDLC/Master/BRD` (master, updated)
 
-8. **Git commit**:
-   ```bash
-   git add specs/ specs/stories/<story_id>/pipeline-state.yaml
-   git commit -m "pdlc: docs approved for story #<ID>"
-   ```
+8. **Do NOT commit** — all commits happen at `/pdlc-pr`. Just save the files locally.
 
 9. **Print next step** (use actual story ID and service name):
 
