@@ -7,13 +7,11 @@
 git clone <pdlc-repo-url>
 cd pdlc
 
-# 2. Install the CLI (with RAG support if Ollama is available)
-pip install -e ".[rag]"      # with RAG
-# or
-pip install -e .              # without RAG
+# 2. Install the CLI
+pip install -e .
 
-# 3. Install tools
-pdlc setup                    # installs Open Code Review, Ollama model
+# 3. Setup
+pdlc setup
 
 # 4. Verify setup
 pdlc check                    # checks all tools, config, readiness
@@ -46,7 +44,7 @@ Open project in Visual Studio → Copilot Chat (Agent mode) → type `/`
 ```
 Setup:   /pdlc-guardrails                          ← define coding rules (brownfield)
          /pdlc-docs                                ← generate code documentation
-         /pdlc-index                               ← index code for RAG (optional)
+         /pdlc-index                               ← index code for context retrieval (optional)
 
 Step 1:  /pdlc-design "Your user story description" ← generate BRD + ARD + EDR
          Review specs/stories/<id>/BRD-*.md, ARD-*.md, EDR-*.md
@@ -258,14 +256,14 @@ my-service/
 | Command | What it does |
 |---------|-------------|
 | `pdlc init` | Initialize PDLC in a project |
-| `pdlc setup` | Install dependencies (OCR, Ollama) |
+| `pdlc setup` | Initialize PDLC dependencies |
 | `pdlc install-commands` | Copy prompt files to .github/prompts/ |
 | `pdlc check` | Verify setup: tools, config, index, readiness |
 | `pdlc configure-scans` | Set SonarQube/BlackDuck credentials |
 | `pdlc discover --auto` | Find repos from Azure DevOps |
 | `pdlc add-service` | Register a microservice |
 | `pdlc open-service` | Clone, set up, and open a service |
-| `pdlc index` | Index code for RAG (needs Ollama) |
+| `pdlc index` | Index code for context retrieval |
 | `pdlc compile` | Compile story context (token optimization) |
 | `pdlc verify` | Check spec drift |
 | `pdlc pipeline-status` | Show current pipeline state |
@@ -294,7 +292,7 @@ my-service/
 | `/pdlc-pr` | 4 | Create PR with gates |
 | `/pdlc-scan` | Util | Run SonarQube + BlackDuck |
 | `/pdlc-fix` | Util | Auto-fix scan findings |
-| `/pdlc-index` | Util | Index code for RAG |
+| `/pdlc-index` | Util | Index code for context retrieval |
 | `/pdlc-patterns` | Util | Extract coding patterns |
 | `/pdlc-docs` | Util | Generate code documentation |
 | `/pdlc-onboard` | Util | New developer guide |

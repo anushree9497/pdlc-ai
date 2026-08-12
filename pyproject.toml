@@ -22,13 +22,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-rag = [
-    "llama-index-core>=0.11",
-    "llama-index-embeddings-ollama>=0.3",
-    "llama-index-readers-file>=0.2",
-    "chromadb>=0.5",
-    "llama-index-vector-stores-chroma>=0.2",
-]
 dev = [
     "pytest>=8.0",
     "ruff>=0.5",

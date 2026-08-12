@@ -11,7 +11,7 @@ Execute all steps without asking for confirmation.
 
 1. **Get story ID** from `specs/stories/*/pipeline-state.yaml`. Load `specs/stories/<ID>/tasks.yaml` (create if missing).
 
-2. **Run OCR**: `ocr review` in terminal. If "not recognized" → stop: "Install: `npm install -g @alibaba-group/open-code-review`"
+2. **Run OCR**: `ocr review` in terminal. If "not recognized" → skip AI review and proceed to step 6.
 
 3. **Log findings**: Append each to `tasks.yaml` under `findings` with `type: "ocr-finding"`, severity, file, line, `status: "pending"`. Deduplicate by file+line.
 

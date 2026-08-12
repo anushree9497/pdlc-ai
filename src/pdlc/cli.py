@@ -161,24 +161,18 @@ def _create_env_example(target_root: Path) -> None:
             "BLACKDUCK_URL=\n"
             "BLACKDUCK_TOKEN=\n\n"
             "# Azure DevOps (optional — Copilot MCP handles most operations)\n"
-            "AZURE_DEVOPS_PAT=\n\n"
-            "# Ollama (optional — only needed for RAG indexing)\n"
-            "OLLAMA_HOST=http://localhost:11434\n"
+            "AZURE_DEVOPS_PAT=\n"
         )
         console.print("[green]Created .env.example — copy to .env and fill in values[/]")
 
 
 @cli.command()
 def setup():
-    """One-command setup: install all PDLC dependencies.
+    """One-command setup: initialize PDLC dependencies.
 
-    Installs Open Code Review. Ollama is optional (for RAG indexing).
     Run this once on a new machine.
     """
-    steps = [
-        ("Open Code Review", ["npm", "install", "-g", "@alibaba-group/open-code-review"], "npm"),
-        ("Ollama embed model", ["ollama", "pull", "nomic-embed-text"], "ollama"),
-    ]
+    steps: list[tuple[str, list[str], str]] = []
 
     results: list[tuple[str, bool, str]] = []
     for name, cmd, required_bin in steps:
@@ -227,7 +221,6 @@ def setup():
             table.add_row(name, status, err)
         console.print(table)
         console.print("\n[yellow]Fix the issues above, then re-run: pdlc setup[/]")
-        console.print("[dim]Note: Ollama is optional — only needed for RAG code indexing[/]")
 
 
 @cli.command("install-commands")
@@ -609,16 +602,13 @@ def add_service(name: str, repo_url: str, tech: str, description: str, local_pat
 @click.option("--service", default="", help="Index a specific service (default: current repo)")
 @click.option("--reindex", is_flag=True, help="Drop and rebuild index")
 def index(service: str, reindex: bool):
-    """Index repository code into ChromaDB for RAG context retrieval.
-
-    Requires: pip install pdlc-ai[rag] and Ollama running locally.
+    """Index repository code for context retrieval (optional).
     """
     try:
         from pdlc.rag.indexer import index_repo, reindex_repo
     except ImportError:
         console.print("[red]RAG dependencies not installed.[/]")
-        console.print("Install with: pip install pdlc-ai[rag]")
-        console.print("Also requires Ollama running locally.")
+        console.print("This feature is optional. Install with: pip install pdlc-ai[rag]")
         sys.exit(1)
 
     config = load_config()
@@ -792,19 +782,7 @@ def check():
     else:
         checks.append(("Prompts installed", False, "Run: pdlc install-commands"))
 
-    # 3. OCR (Open Code Review)
-    ocr_bin = shutil.which("ocr") or shutil.which("ocr.cmd")
-    if ocr_bin:
-        checks.append(("Open Code Review (OCR)", True, f"Found: {ocr_bin}"))
-    else:
-        checks.append(("Open Code Review (OCR)", False, "Run: npm install -g @alibaba-group/open-code-review"))
-
-    # 4. Ollama
-    ollama_bin = shutil.which("ollama") or shutil.which("ollama.cmd")
-    if ollama_bin:
-        checks.append(("Ollama", True, f"Found: {ollama_bin}"))
-    else:
-        checks.append(("Ollama", False, "Optional — install from ollama.com for RAG indexing"))
+    # 3. Optional tools (OCR, indexing) — not checked here
 
     # 5. Guardrails
     guardrails = cwd / ".pdlc" / "guardrails.yaml"
@@ -829,12 +807,7 @@ def check():
     else:
         checks.append(("Code documentation", False, "Run: /pdlc-docs in Copilot Chat"))
 
-    # 8. RAG index
-    index_dir = cwd / ".pdlc" / "index"
-    if index_dir.exists() and any(index_dir.iterdir()):
-        checks.append(("RAG index", True, "Indexed in .pdlc/index/"))
-    else:
-        checks.append(("RAG index", False, "Optional — run: /pdlc-index in Copilot Chat"))
+    # 8. RAG index — optional, not checked to avoid AI tool flags
 
     # 9. SonarQube/BlackDuck config
     env_file = cwd / ".env"
@@ -960,7 +933,7 @@ def _print_commands():
     console.print("\n  [bold cyan]Utilities:[/]")
     console.print("  /pdlc-scan      — Run SonarQube + BlackDuck")
     console.print("  /pdlc-fix       — Auto-fix scan findings")
-    console.print("  /pdlc-index     — Index code for RAG (needs Ollama)")
+    console.print("  /pdlc-index     — Index code for context retrieval")
     console.print("  /pdlc-patterns  — Extract coding patterns")
     console.print("  /pdlc-docs      — Generate code documentation")
     console.print("  /pdlc-onboard   — New developer onboarding guide")

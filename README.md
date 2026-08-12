@@ -24,6 +24,7 @@ User Story → BRD/ARD/EDR (reviewed) → Code → Tests → Quality Loop → Fi
 cd pdlc
 pip install -e .
 pdlc setup
+pdlc check
 
 # Set up a project
 cd your-service-repo
@@ -121,8 +122,7 @@ your-project/
 Visual Studio + GitHub Copilot
     ├── .github/prompts/pdlc-*.prompt.md  ← slash commands
     ├── Azure DevOps MCP (existing)       ← boards, wiki, PRs
-    ├── pdlc-scans MCP                    ← SonarQube + BlackDuck
-    └── pdlc-rag MCP (optional)           ← code indexing + search
+    └── pdlc-scans MCP                    ← SonarQube + BlackDuck
 ```
 
 ## Documentation
